@@ -202,7 +202,7 @@ const TAPES=[{n:'Cassette (Dual Capstan)',r:1.8,d:0.003},{n:'VHS (2.2 Hz Slow Wa
 const fill=(id,arr,fn)=>arr.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=fn(x);document.getElementById(id).appendChild(o);});
 fill('pluckSel',PLUCKS,x=>x.n);fill('rootSel',NOTES,x=>`${x} (9sus4)`);const SCALE_KEYS=Object.keys(SCALES);SCALE_KEYS.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x;document.getElementById('scaleSel').appendChild(o);});
 fill('progSel',PROGS,x=>x.n);fill('dlySel',DELAYS,x=>x.n);fill('revSel',ROOMS,x=>x.n);fill('tapeSel',TAPES,x=>x.n);
-let ctx,master,hpF,lpF,antiMud,dlyL,dlyR,dlyFbL,dlyFbR,dlyWet,shmWet,revNode,revPre,revWet,comp,tapeDly,tapeLfo,tapeGain,tapeFlt,tapeFGain,tapeLp,analyser,recDest,mediaRec,chunks=[];
+let ctx,master,hpF,lpF,antiMud,dlyL,dlyR,dlyFbL,dlyFbR,dlyWet,shmWet,revNode,revPre,revWet,comp,tapeDly,tapeLfo,tapeGain,analyser,recDest,mediaRec,chunks=[];
 let playing=false,frozen=false,compOn=true,progIdx=0,timer=null,progTimer=null,ppMode=1,octSpan=3,layerOn=[true,true,true],dots=[];
 function makeImpulse(sec,dec){const len=Math.floor(ctx.sampleRate*sec),buf=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,dec);}return buf;}
 function initAudio(){
@@ -223,7 +223,7 @@ function initAudio(){
   comp=ctx.createDynamicsCompressor();comp.attack.value=0.01;comp.release.value=0.18;
   analyser=ctx.createAnalyser();analyser.fftSize=256;
   master=ctx.createGain();master.gain.value=0.88;
-  hpF.connect(lpF);lpF.connect(antiMud);antiMud.connect(tapeDly);tapeDly.connect(tapeLp);tapeLp.connect(dlyL);tapeDly.connect(revPre);
+  hpF.connect(lpF);lpF.connect(antiMud);antiMud.connect(tapeDly);tapeDly.connect(dlyL);tapeDly.connect(revPre);
   tapeDly.connect(comp);dlyWet.connect(comp);shmWet.connect(comp);revWet.connect(comp);
   comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination);
   if(ctx.createMediaStreamDestination){recDest=ctx.createMediaStreamDestination();master.connect(recDest);}
@@ -239,7 +239,7 @@ function syncParams(){
   dlyWet.gain.value=dm===0?0:dm*0.8;shmWet.gain.value=sm===0?0:sm*0.65;
   revPre.delayTime.value=g('preD')/1000;revWet.gain.value=rm===0?0:rm*0.75;
   comp.threshold.value=compOn?g('cmpT'):0;comp.ratio.value=compOn?g('cmpR'):1;
-  const tp=TAPES[document.getElementById('tapeSel').value];tapeLfo.frequency.value=tp.r;tapeGain.gain.value=tm===0?0:tp.d*3.2*tm;tapeFGain.gain.value=tm===0?0:0.0014*tm;tapeLp.frequency.value=tm===0?18000:(15000-tm*9500);
+  const tp=TAPES[document.getElementById('tapeSel').value];tapeLfo.frequency.value=tp.r;tapeGain.gain.value=tm===0?0:tp.d*3.5*tm;lpF.frequency.value=tm===0?g('lp'):Math.min(g('lp'),14000-tm*8500);
 }
 function triggerBubble(){
   if(!ctx||!playing)return;const g=id=>+document.getElementById(id).value;
@@ -255,9 +255,9 @@ function triggerBubble(){
   const totW=layers.reduce((a,b)=>a+b.w,0);let r=Math.random()*totW,selL=layers[0];
   for(const l of layers){if(r<l.w){selL=l;break;}r-=l.w;}
   const deg=intervals[Math.floor(Math.random()*intervals.length)],midi=48+chordRoot+(selL.oct*12)+deg,freq=440*Math.pow(2,(midi-69)/12);
-  const pitchNorm=Math.min(1,Math.max(0,(midi-48)/42)),dyn=g('dyn')/100,rCurve=0.12+Math.pow(Math.random(),1.55)*1.08,vel=(selL.w/100)*(1-pitchNorm*0.65)*0.44*((1-dyn)+dyn*rCurve);
+  const pitchNorm=Math.min(1,Math.max(0,(midi-48)/42)),dyn=g('dyn')/100,rCurve=0.12+Math.pow(Math.random(),1.6)*1.1,vel=(selL.w/100)*(1-pitchNorm*0.65)*0.45*((1-dyn)+dyn*rCurve);
   const now=ctx.currentTime,atk=g('atk')/1000,rel=g('rel')/1000,brt=g('brt')/100;
-  const osc=ctx.createOscillator();osc.type='square';osc.frequency.setValueAtTime(freq,now);
+  const osc=ctx.createOscillator();osc.type='square';const tm=g('tapeM')/100,tp=TAPES[document.getElementById('tapeSel').value];const drift=tm===0?0:(Math.sin(now*tp.r*6.28)*0.65+Math.sin(now*13.7)*0.35)*tm*(tp.d*14000);osc.detune.setValueAtTime(drift,now);osc.frequency.setValueAtTime(freq,now);
   const f=ctx.createBiquadFilter();f.type='lowpass';f.Q.value=0.45;
   f.frequency.setValueAtTime(freq*(1.4+brt*4.5),now);f.frequency.exponentialRampToValueAtTime(Math.max(120,freq*1.1),now+atk+rel);
   const env=ctx.createGain();env.gain.setValueAtTime(0.0001,now);env.gain.linearRampToValueAtTime(vel,now+atk);env.gain.exponentialRampToValueAtTime(0.0001,now+atk+rel);
