@@ -308,23 +308,33 @@ document.getElementById("btnRec").onclick=e=>{
   }
 };
 document.getElementById("recCancel").onclick=()=>{document.getElementById("recModal").style.display="none";};
-document.getElementById("recSave").onclick=async()=>{
-  const blob=encodeWav(window._recL,window._recR,ctx.sampleRate);
-  const name=document.getElementById("recName").value||"Bubblegum.wav";
-  const dir=document.getElementById("recDir").value;
+document.getElementById("recSave").onclick=()=>{
   document.getElementById("recModal").style.display="none";
+  const st=document.getElementById("topStatus");
+  if(!window._recL||!window._recL.length){st.textContent="Nothing recorded yet!";return;}
+  const blob=encodeWav(window._recL,window._recR,ctx.sampleRate);
+  let name=(document.getElementById("recName").value||"Bubblegum.wav").trim();
+  if(!name.endsWith(".wav"))name+=".wav";
+  const dir=document.getElementById("recDir").value;
   if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
     const reader=new FileReader();
     reader.onloadend=async()=>{
       const b64=reader.result.split(",")[1];
+      const FS=window.Capacitor.Plugins.Filesystem;
       try{
-        await window.Capacitor.Plugins.Filesystem.writeFile({path:dir+"/"+name,data:b64,directory:"EXTERNAL_STORAGE",recursive:true});
-        alert("Saved to /storage/emulated/0/"+dir+"/"+name);
-      }catch(err){alert("Save error: "+err.message);}
+        await FS.writeFile({path:"Bubblegum/"+name,data:b64,directory:"DOCUMENTS",recursive:true});
+        st.textContent="Saved: Documents/Bubblegum/"+name;
+      }catch(e1){
+        try{
+          await FS.writeFile({path:name,data:b64,directory:"DATA",recursive:true});
+          st.textContent="Saved in App Data: "+name;
+        }catch(e2){st.textContent="Save err: "+e2.message;}
+      }
     };
     reader.readAsDataURL(blob);
   }else{
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+    st.textContent="Downloaded: "+name;
   }
 };
 ['lSub','lMid','lHi'].forEach((id,i)=>document.getElementById(id).onclick=e=>{layerOn[i]=!layerOn[i];e.target.classList.toggle('on',layerOn[i]);});
