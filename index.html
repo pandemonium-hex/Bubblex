@@ -151,7 +151,7 @@ const SCALES={
   'Lydian Dream (1-3-#4-5-7)':[0,4,6,7,11],'Japanese Hirajoshi (1-2-b3-5-b6)':[0,2,3,7,8],
   'Dorian Crystal (1-b3-5-6-9)':[0,3,7,9,14],'Mystic 9th (1-b3-4-b7-9)':[0,3,5,10,14],
   'Golden Fifths & Ninths (1-5-7-9-12)':[0,7,11,14,19],'Aeolian Dew (1-2-b3-5-b7)':[0,2,3,7,10],
-  'Minor Pentatonic (1-b3-4-5-b7)':[0,3,5,7,10],'Major Pentatonic (1-2-3-5-6)':[0,2,4,7,9]
+  'Minor Pentatonic (1-b3-4-5-b7)':[0,3,5,7,10],'Major Pentatonic (1-2-3-5-6)':[0,2,4,7,9],'Whole Tone (1-2-3-#4-#5-b7)':[0,2,4,6,8,10],'Diminished (1-b2-b3-3-#4-5-6-b7)':[0,1,3,4,6,7,9,10],'Augmented (1-b3-3-5-#5-7)':[0,3,4,7,8,11]
 };
 const PROGS=[
   {n:'Manual (Static Key & Harmony)',c:null,l:[]},
@@ -244,7 +244,7 @@ function syncParams(){
 function triggerBubble(){
   if(!ctx||!playing)return;const g=id=>+document.getElementById(id).value;
   const root=+document.getElementById('rootSel').value;
-  let intervals=SCALES[document.getElementById('scaleSel').value],chordRoot=root;
+  let intervals=SCALES[document.getElementById('scaleSel').value]||[0,5,7,10,14],chordRoot=root;
   const prg=PROGS[document.getElementById('progSel').value];
   if(prg.c){const step=prg.c[progIdx%prg.c.length];chordRoot=(root+step[0])%12;intervals=step[1];}
   const layers=[];
