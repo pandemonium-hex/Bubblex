@@ -240,7 +240,7 @@ function initAudio(){
   master=ctx.createGain();master.gain.value=0.88;
   hpF.connect(lpF);lpF.connect(antiMud);antiMud.connect(tapeDly);tapeDly.connect(dlyL);tapeDly.connect(revPre);
   tapeDly.connect(comp);dlyWet.connect(comp);shmWet.connect(comp);revWet.connect(comp);
-  comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination);const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};master.connect(recNode);recNode.connect(ctx.destination);
+  comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination);const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;if(window._recNode){try{master.disconnect(window._recNode);window._recNode.disconnect();}catch(e){}}window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};window._recNode=recNode;
   if(ctx.createMediaStreamDestination){recDest=ctx.createMediaStreamDestination();master.connect(recDest);}
   syncParams();
 }
@@ -313,7 +313,7 @@ function encodeWav(L,R,sr){
 document.getElementById("btnRec").onclick=e=>{
   initAudio();
   if(!window._recOn){
-    window._recL=[];window._recR=[];window._recOn=true;
+    window._recL=[];window._recR=[];if(window._recNode){master.connect(window._recNode);window._recNode.connect(ctx.destination);}window._recOn=true;
     e.target.textContent="⏹ Stop";e.target.classList.add("on");
   }else{
     window._recOn=false;e.target.textContent="● Record WAV";e.target.classList.remove("on");

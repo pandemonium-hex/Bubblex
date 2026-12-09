@@ -66,8 +66,7 @@
       };
 
       tapeDly.connect(lofiDry);
-      tapeDly.connect(crusher);
-      crusher.connect(lofiWet);
+      window._crusher=crusher;window._crusherOn=false;
       lofiDry.connect(lofiSum);
       lofiWet.connect(lofiSum);
 
@@ -106,7 +105,7 @@
     const p = PHS_PRESETS[+(document.getElementById("phsSel")?.value || 0)] || PHS_PRESETS[0];
 
     lofiDry.gain.value = lm === 0 ? 1 : (1 - lm * 0.7);
-    lofiWet.gain.value = lm === 0 ? 0 : lm;
+    lofiWet.gain.value = lm === 0 ? 0 : lm; if(window._crusher){if(lm>0&&!window._crusherOn){tapeDly.connect(window._crusher);window._crusher.connect(lofiWet);window._crusherOn=true;}else if(lm===0&&window._crusherOn){try{tapeDly.disconnect(window._crusher);window._crusher.disconnect();}catch(e){}window._crusherOn=false;}}
 
     phsDry.gain.value = pm === 0 ? 1 : (1 - pm * 0.5);
     phsWet.gain.value = pm === 0 ? 0 : pm * 0.85;
