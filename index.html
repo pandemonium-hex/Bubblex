@@ -62,7 +62,7 @@ select.sub{width:100%;padding:8px 10px;border-radius:12px;background:#26101b;col
   <div class="pane active" id="p0">
     <div class="card">
       <h4>Pluck Character</h4>
-      <div class="row"><select class="sub" id="pluckSel"></select></div>
+      <div class="row"><select class="sub" id="pluckSel" onchange="applyPluck(this.value)"></select></div>
       <div class="row"><div class="lbl"><span>Attack</span><b id="vAtk">1 ms</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="atk" min="1" max="80" value="1"></div>
       <div class="row"><div class="lbl"><span>Bubble Rate</span><b id="vRate">32%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="rate" min="0.1" max="100" step="0.1" value="32"></div>
       <div class="row"><div class="lbl"><span>Brightness</span><b id="vBrt">65%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="brt" min="0" max="100" value="65"></div>
@@ -135,11 +135,25 @@ for(let i=0;i<20;i++){const s=document.createElement('span');const sz=16+Math.ra
 document.getElementById('tabSel').onchange=e=>{document.querySelectorAll('.pane').forEach((p,i)=>p.classList.toggle('active',i==e.target.value));};
 const NOTES=['C','C#/Db','D','D#/Eb','E','F','F#/Gb','G','G#/Ab','A','A#/Bb','B'];
 const PLUCKS=[
-  {n:'Ceramic Pop',a:1,r:72,b:65},{n:'Hollow Marimba',a:6,r:160,b:45},{n:'PWM Silk',a:12,r:210,b:52},
-  {n:'Crystalline Pulse',a:2,r:95,b:75},{n:'Soft Pearl (Gentle Attack)',a:22,r:240,b:42},{n:'Snap Droplet (Ultra-Short)',a:1,r:48,b:70},
-  {n:'Velvet Cloud (Long Release)',a:16,r:420,b:38},{n:'Crystalline Dew',a:4,r:180,b:68},{n:'Amber Resin (Warm)',a:10,r:190,b:32},
-  {n:'Arctic Spark (Crisp)',a:1,r:82,b:85},{n:'Lush Swell (Slow Bloom)',a:45,r:480,b:55}
+  {n:"Ceramic Pop",a:1,r:72,b:65,w:"square",pDrop:1.18,det:0},
+  {n:"Hollow Marimba",a:5,r:165,b:42,w:"square",pDrop:1.06,det:4},
+  {n:"PWM Silk",a:14,r:230,b:54,w:"sawtooth",pDrop:1.0,det:8},
+  {n:"Crystalline Pulse",a:2,r:95,b:82,w:"square",pDrop:1.02,det:12},
+  {n:"Soft Pearl (Gentle Attack)",a:26,r:260,b:38,w:"triangle",pDrop:1.0,det:5},
+  {n:"Snap Droplet (Ultra-Short)",a:1,r:45,b:74,w:"square",pDrop:1.35,det:0},
+  {n:"Velvet Cloud (Long Release)",a:18,r:460,b:34,w:"triangle",pDrop:0.98,det:10},
+  {n:"Crystalline Dew",a:4,r:190,b:72,w:"square",pDrop:1.12,det:7},
+  {n:"Amber Resin (Warm)",a:12,r:210,b:28,w:"square",pDrop:1.04,det:6},
+  {n:"Arctic Spark (Crisp)",a:1,r:80,b:92,w:"square",pDrop:1.08,det:15},
+  {n:"Lush Swell (Slow Bloom)",a:55,r:540,b:50,w:"triangle",pDrop:1.0,det:14}
 ];
+window.applyPluck=idx=>{
+  const p=PLUCKS[+idx]||PLUCKS[0];
+  document.getElementById("atk").value=p.a;
+  document.getElementById("rel").value=p.r;
+  document.getElementById("brt").value=p.b;
+  bind();syncParams();
+};
 const SCALES={
   'Jazz Sus: 9sus4 (1-4-5-b7-9)':[0,5,7,10,14],'Jazz Sus: 13sus4 (1-4-b7-9-13)':[0,5,10,14,21],
   'Jazz Sus: Min7sus4 (1-b3-4-5-b7)':[0,3,5,7,10],'Jazz Sus: Maj7sus2 (1-2-5-7-10)':[0,2,7,11,14],
@@ -307,46 +321,35 @@ document.getElementById("btnRec").onclick=e=>{
     document.getElementById("recModal").style.display="flex";
   }
 };
-document.getElementById("recSave").onclick=async()=>{
+document.getElementById("recSave").onclick=()=>{
   document.getElementById("recModal").style.display="none";
   const st=document.getElementById("topStatus");
   if(!window._recL||!window._recL.length){st.textContent="Nothing recorded!";return;}
   const blob=encodeWav(window._recL,window._recR,ctx.sampleRate);
   let name=(document.getElementById("recName").value||"Bubblegum.wav").trim();
   if(!name.endsWith(".wav"))name+=".wav";
-  let folder=(document.getElementById("recPath").value||"Documents/Bubblegum").trim().replace(/^\/+|\/+$/g,"");
+  let rawPath=(document.getElementById("recPath").value||"Bubblegum").trim();
+  rawPath=rawPath.replace(/^\/?storage\/emulated\/0\/?/i,"").replace(/^\/?Documents\/?/i,"").replace(/^\/?Download\/?/i,"").replace(/^\/+|\/+$/g,"");
+  const subPath=rawPath?(rawPath+"/"+name):name;
   if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
     const reader=new FileReader();
     reader.onloadend=async()=>{
       const b64=reader.result.split(",")[1];
       const FS=window.Capacitor.Plugins.Filesystem;
       try{
-        await FS.writeFile({path:folder+"/"+name,data:b64,directory:"DOCUMENTS",recursive:true});
-        st.textContent="Saved: Documents/"+folder+"/"+name;
+        await FS.writeFile({path:"Bubblegum/"+subPath,data:b64,directory:"Documents",recursive:true});
+        st.textContent="Saved: Documents/Bubblegum/"+subPath;
       }catch(e1){
         try{
-          await FS.writeFile({path:name,data:b64,directory:"DATA",recursive:true});
-          st.textContent="Saved in App Data: "+name;
-        }catch(e2){st.textContent="Err: "+e2.message;}
+          await FS.writeFile({path:name,data:b64,directory:"Cache",recursive:true});
+          st.textContent="Saved in Cache: "+name;
+        }catch(e2){st.textContent="Err: "+(e1.message||e2.message);}
       }
     };
     reader.readAsDataURL(blob);
   }else{
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
     st.textContent="Downloaded: "+name;
-  }
-};
-document.getElementById("recShare").onclick=async()=>{
-  document.getElementById("recModal").style.display="none";
-  if(!window._recL||!window._recL.length)return;
-  const blob=encodeWav(window._recL,window._recR,ctx.sampleRate);
-  let name=(document.getElementById("recName").value||"Bubblegum.wav").trim();
-  if(!name.endsWith(".wav"))name+=".wav";
-  const file=new File([blob],name,{type:"audio/wav"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:name});}catch(e){}
-  }else{
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
   }
 };
 ["lSub","lMid","lHi"].forEach((id,i)=>document.getElementById(id).onclick=e=>{layerOn[i]=!layerOn[i];e.target.classList.toggle("on",layerOn[i]);});
