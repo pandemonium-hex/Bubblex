@@ -64,7 +64,7 @@ select.sub{width:100%;padding:8px 10px;border-radius:12px;background:#26101b;col
       <h4>Pluck Character</h4>
       <div class="row"><select class="sub" id="pluckSel"></select></div>
       <div class="row"><div class="lbl"><span>Attack</span><b id="vAtk">1 ms</b></div><input type="range" id="atk" min="1" max="80" value="1"></div>
-      <div class="row"><div class="lbl"><span>Bubble Rate</span><b id="vRate">32%</b></div><input type="range" id="rate" min="5" max="100" value="32"></div>
+      <div class="row"><div class="lbl"><span>Bubble Rate</span><b id="vRate">32%</b></div><input type="range" id="rate" min="0.1" max="100" step="0.1" value="32"></div>
       <div class="row"><div class="lbl"><span>Brightness</span><b id="vBrt">65%</b></div><input type="range" id="brt" min="0" max="100" value="65"></div>
       <div class="row"><div class="lbl"><span>Release</span><b id="vRel">72 ms</b></div><input type="range" id="rel" min="35" max="600" value="72"></div>
       <div class="row"><div class="lbl"><span>Density</span><b id="vDen">25%</b></div><input type="range" id="den" min="0" max="100" value="25"></div>
@@ -200,7 +200,7 @@ const DELAYS=[
 const ROOMS=[{n:'Crystal Cathedral (4.8s)',sec:4.8,dec:1.7},{n:'Intimate Studio (1.0s)',sec:1.0,dec:2.9},{n:'Glass Chamber (1.9s)',sec:1.9,dec:2.3},{n:'Concert Hall (3.1s)',sec:3.1,dec:1.9}];
 const TAPES=[{n:'Cassette (Dual Capstan)',r:1.8,d:0.003},{n:'VHS (2.2 Hz Slow Warble)',r:2.2,d:0.0042},{n:'Lo-Fi (Warm Dust & Drift)',r:1.2,d:0.0038},{n:'Worn Reel (Deep Pinch)',r:0.4,d:0.006},{n:'Subtle Drift (Studio Tape)',r:0.45,d:0.0014}];
 const fill=(id,arr,fn)=>arr.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=fn(x);document.getElementById(id).appendChild(o);});
-fill('pluckSel',PLUCKS,x=>x.n);fill('rootSel',NOTES,x=>`${x} (9sus4)`);fill('scaleSel',Object.keys(SCALES),x=>x);
+fill('pluckSel',PLUCKS,x=>x.n);fill('rootSel',NOTES,x=>`${x} (9sus4)`);const SCALE_KEYS=Object.keys(SCALES);SCALE_KEYS.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x;document.getElementById('scaleSel').appendChild(o);});
 fill('progSel',PROGS,x=>x.n);fill('dlySel',DELAYS,x=>x.n);fill('revSel',ROOMS,x=>x.n);fill('tapeSel',TAPES,x=>x.n);
 let ctx,master,hpF,lpF,antiMud,dlyL,dlyR,dlyFbL,dlyFbR,dlyWet,shmWet,revNode,revPre,revWet,comp,tapeDly,tapeLfo,tapeGain,analyser,recDest,mediaRec,chunks=[];
 let playing=false,frozen=false,compOn=true,progIdx=0,timer=null,progTimer=null,ppMode=1,octSpan=3,layerOn=[true,true,true],dots=[];
@@ -244,7 +244,7 @@ function syncParams(){
 function triggerBubble(){
   if(!ctx||!playing)return;const g=id=>+document.getElementById(id).value;
   const root=+document.getElementById('rootSel').value;
-  let intervals=SCALES[document.getElementById('scaleSel').value]||[0,5,7,10,14],chordRoot=root;
+  let intervals=SCALES[SCALE_KEYS[+document.getElementById('scaleSel').value]]||[0,5,7,10,14],chordRoot=root;
   const prg=PROGS[document.getElementById('progSel').value];
   if(prg.c){const step=prg.c[progIdx%prg.c.length];chordRoot=(root+step[0])%12;intervals=step[1];}
   const layers=[];
@@ -271,10 +271,10 @@ function triggerBubble(){
   }
   dots.push({x:0.1+Math.random()*0.8,y:0.8-pitchNorm*0.6,r:3+vel*18,a:1});
 }
-function scheduleNext(){if(!playing)return;triggerBubble();const rate=+document.getElementById('rate').value,den=+document.getElementById('den').value/100;timer=setTimeout(scheduleNext,Math.max(35,(1000/(0.6+rate*0.13))*(Math.random()<den?0.24:(0.65+Math.random()*1.0))));}
+function scheduleNext(){if(!playing)return;triggerBubble();const rate=+document.getElementById('rate').value,den=+document.getElementById('den').value/100;timer=setTimeout(scheduleNext,Math.max(35,(1000/(0.05+rate*0.145))*(Math.random()<den?0.24:(0.65+Math.random()*1.0))));}
 function refreshHarmony(){
   const root=NOTES[+document.getElementById('rootSel').value],prg=PROGS[document.getElementById('progSel').value];
-  const sp=+document.getElementById('shmP').value,sc=document.getElementById('scaleSel').value.split(':')[0];
+  const sp=+document.getElementById('shmP').value,sc=(SCALE_KEYS[+document.getElementById('scaleSel').value]||'').split(':')[0];
   document.getElementById('topStatus').textContent=`${root.split('/')[0]} (${sc}) · ${octSpan} Oct · Shimmer ${(sp>0?'+':'')+sp} st`;
   document.getElementById('vPace').textContent=prg.c?`${document.getElementById('pace').value}s / chord`:'Manual';
   const box=document.getElementById('badges');box.innerHTML='';if(!prg.c)return;
