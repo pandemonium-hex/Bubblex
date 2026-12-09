@@ -268,7 +268,7 @@ function triggerBubble(){
   if(!layers.length)return;
   const totW=layers.reduce((a,b)=>a+b.w,0);let r=Math.random()*totW,selL=layers[0];
   for(const l of layers){if(r<l.w){selL=l;break;}r-=l.w;}
-  const deg=intervals[Math.floor(Math.random()*intervals.length)],midi=48+chordRoot+(selL.oct*12)+deg,freq=440*Math.pow(2,(midi-69)/12);
+  const deg=intervals[Math.floor(Math.random()*intervals.length)],midi=48+chordRoot+(selL.oct*12)+deg,freq=window._a4*Math.pow(2,(midi-69)/12);
   const pitchNorm=Math.min(1,Math.max(0,(midi-48)/42)),dyn=g('dyn')/100,rCurve=0.12+Math.pow(Math.random(),1.6)*1.1,vel=(selL.w/100)*(1-pitchNorm*0.65)*0.45*((1-dyn)+dyn*rCurve);
   const now=ctx.currentTime,atk=g('atk')/1000,rel=g('rel')/1000,brt=g('brt')/100;
   const osc=ctx.createOscillator();osc.type='square';const tm=g('tapeM')/100,tp=TAPES[document.getElementById('tapeSel').value];const drift=tm===0?0:(Math.sin(now*tp.r*6.28)*0.65+Math.sin(now*13.7)*0.35)*tm*(tp.d*14000);osc.detune.setValueAtTime(drift,now);osc.frequency.setValueAtTime(freq,now);
@@ -387,5 +387,5 @@ function draw(){
 }
 </script>
 <div id="recModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px"><div style="background:#1c080a;border:1px solid rgba(244,154,166,.45);border-radius:20px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px #000"><h3 style="margin:0 0 12px;font-size:16px;color:#fff">Save Recording</h3><div class="row"><div class="lbl"><span>Folder Preset</span></div><select class="sub" id="recDirSel" onchange="document.getElementById('recPath').value=this.value"><option value="Download">Download (/storage/emulated/0/Download)</option><option value="Documents/ColaFizz">Documents/ColaFizz</option><option value="Music/Bubblegum">Music/Bubblegum</option><option value="Download">Download</option></select></div><div class="row"><div class="lbl"><span>Custom Folder Path</span></div><input id="recPath" value="Download" style="width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(244,154,166,.3);font-size:13px"></div><div class="row"><div class="lbl"><span>File Name</span></div><input id="recName" style="width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(244,154,166,.3);font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" onclick="document.getElementById('recModal').style.display='none'">Cancel</button><button type="button" id="recShare">System Picker</button><button type="button" id="recSave" class="on">Save</button></div></div></div>
-<script src="save.js"></script><script src="scope.js"></script><script src="clip_freeze.js"></script><script src="eco.js"></script></body>
+<script src="save.js"></script><script src="scope.js"></script><script src="clip_freeze.js"></script><script src="eco.js"></script><script src="tuning.js"></script></body>
 </html>
