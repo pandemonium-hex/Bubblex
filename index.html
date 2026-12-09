@@ -63,11 +63,11 @@ select.sub{width:100%;padding:8px 10px;border-radius:12px;background:#26101b;col
     <div class="card">
       <h4>Pluck Character</h4>
       <div class="row"><select class="sub" id="pluckSel"></select></div>
-      <div class="row"><div class="lbl"><span>Attack</span><b id="vAtk">1 ms</b></div><input type="range" id="atk" min="1" max="80" value="1"></div>
-      <div class="row"><div class="lbl"><span>Bubble Rate</span><b id="vRate">32%</b></div><input type="range" id="rate" min="0.1" max="100" step="0.1" value="32"></div>
-      <div class="row"><div class="lbl"><span>Brightness</span><b id="vBrt">65%</b></div><input type="range" id="brt" min="0" max="100" value="65"></div>
-      <div class="row"><div class="lbl"><span>Release</span><b id="vRel">72 ms</b></div><input type="range" id="rel" min="35" max="600" value="72"></div>
-      <div class="row"><div class="lbl"><span>Density</span><b id="vDen">25%</b></div><input type="range" id="den" min="0" max="100" value="25"></div><div class="row"><div class="lbl"><span>Volume Randomizer</span><b id="vDyn">45%</b></div><input type="range" id="dyn" min="0" max="100" value="45"></div>
+      <div class="row"><div class="lbl"><span>Attack</span><b id="vAtk">1 ms</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="atk" min="1" max="80" value="1"></div>
+      <div class="row"><div class="lbl"><span>Bubble Rate</span><b id="vRate">32%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="rate" min="0.1" max="100" step="0.1" value="32"></div>
+      <div class="row"><div class="lbl"><span>Brightness</span><b id="vBrt">65%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="brt" min="0" max="100" value="65"></div>
+      <div class="row"><div class="lbl"><span>Release</span><b id="vRel">72 ms</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="rel" min="35" max="600" value="72"></div>
+      <div class="row"><div class="lbl"><span>Density</span><b id="vDen">25%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="den" min="0" max="100" value="25"></div><div class="row"><div class="lbl"><span>Volume Randomizer</span><b id="vDyn">45%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="dyn" min="0" max="100" value="45"></div>
     </div>
     <div class="card">
       <h4>Register Layers</h4>
@@ -76,9 +76,9 @@ select.sub{width:100%;padding:8px 10px;border-radius:12px;background:#26101b;col
         <button id="lMid" class="on">Mid Glass</button>
         <button id="lHi" class="on">High Sparkles</button>
       </div>
-      <div class="row" style="margin-top:12px"><div class="lbl"><span>Sub Bubbles Level</span><b id="vSub">75%</b></div><input type="range" id="subG" min="0" max="100" value="75"></div>
-      <div class="row"><div class="lbl"><span>Mid Glass Level</span><b id="vMid">85%</b></div><input type="range" id="midG" min="0" max="100" value="85"></div>
-      <div class="row"><div class="lbl"><span>High Sparkles Level</span><b id="vHi">70%</b></div><input type="range" id="hiG" min="0" max="100" value="70"></div>
+      <div class="row" style="margin-top:12px"><div class="lbl"><span>Sub Bubbles Level</span><b id="vSub">75%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="subG" min="0" max="100" value="75"></div>
+      <div class="row"><div class="lbl"><span>Mid Glass Level</span><b id="vMid">85%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="midG" min="0" max="100" value="85"></div>
+      <div class="row"><div class="lbl"><span>High Sparkles Level</span><b id="vHi">70%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="hiG" min="0" max="100" value="70"></div>
     </div>
   </div>
   <div class="pane" id="p1">
@@ -94,38 +94,38 @@ select.sub{width:100%;padding:8px 10px;border-radius:12px;background:#26101b;col
       <h4>Chord Progression (34 Presets)</h4>
       <div class="row"><select class="sub" id="progSel"></select></div>
       <div class="chord-badges" id="badges"></div>
-      <div class="row"><div class="lbl"><span>Progression Pace</span><b id="vPace">Manual</b></div><input type="range" id="pace" min="1.5" max="10" step="0.5" value="2.5"></div>
+      <div class="row"><div class="lbl"><span>Progression Pace</span><b id="vPace">Manual</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="pace" min="1.5" max="10" step="0.5" value="2.5"></div>
     </div>
   </div>
   <div class="pane" id="p2">
     <div class="card">
       <h4>Delay & Shimmer Topology</h4>
       <div class="row"><select class="sub" id="dlySel"></select></div>
-      <div class="row"><div class="lbl"><span>Diffuse Delay</span><b id="vDlyM">56%</b></div><input type="range" id="dlyM" min="0" max="100" value="56"></div>
-      <div class="row"><div class="lbl"><span>Delay Feedback</span><b id="vDlyF">42%</b></div><input type="range" id="dlyF" min="0" max="88" value="42"></div>
-      <div class="row"><div class="lbl"><span>Reverb Pre-Delay</span><b id="vPreD">34 ms</b></div><input type="range" id="preD" min="0" max="150" value="34"></div>
+      <div class="row"><div class="lbl"><span>Diffuse Delay</span><b id="vDlyM">56%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="dlyM" min="0" max="100" value="56"></div>
+      <div class="row"><div class="lbl"><span>Delay Feedback</span><b id="vDlyF">42%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="dlyF" min="0" max="88" value="42"></div>
+      <div class="row"><div class="lbl"><span>Reverb Pre-Delay</span><b id="vPreD">34 ms</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="preD" min="0" max="150" value="34"></div>
     </div>
     <div class="card">
       <h4>Shimmer & Chamber</h4>
-      <div class="row"><div class="lbl"><span>Shimmer Pitch Shift</span><b id="vShmP">+12 st (+1 Oct)</b></div><input type="range" id="shmP" min="-12" max="24" step="1" value="12"></div>
-      <div class="row"><div class="lbl"><span>Crystal Shimmer</span><b id="vShmM">38%</b></div><input type="range" id="shmM" min="0" max="100" value="38"></div><div class="row"><div class="lbl"><span>Shimmer Density</span><b id="vShmD">60%</b></div><input type="range" id="shmD" min="10" max="100" value="60"></div><div class="row"><div class="lbl"><span>Shimmer Low-Cut (HP)</span><b id="vShmHp">350 Hz</b></div><input type="range" id="shmHp" min="80" max="2000" value="350"></div><div class="row"><div class="lbl"><span>Shimmer High-Cut (LP)</span><b id="vShmLp">6500 Hz</b></div><input type="range" id="shmLp" min="1200" max="14000" value="6500"></div>
+      <div class="row"><div class="lbl"><span>Shimmer Pitch Shift</span><b id="vShmP">+12 st (+1 Oct)</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="shmP" min="-12" max="24" step="1" value="12"></div>
+      <div class="row"><div class="lbl"><span>Crystal Shimmer</span><b id="vShmM">38%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="shmM" min="0" max="100" value="38"></div><div class="row"><div class="lbl"><span>Shimmer Density</span><b id="vShmD">60%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="shmD" min="10" max="100" value="60"></div><div class="row"><div class="lbl"><span>Shimmer Low-Cut (HP)</span><b id="vShmHp">350 Hz</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="shmHp" min="80" max="2000" value="350"></div><div class="row"><div class="lbl"><span>Shimmer High-Cut (LP)</span><b id="vShmLp">6500 Hz</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="shmLp" min="1200" max="14000" value="6500"></div>
       <div class="row"><div class="lbl"><span>Reverb Chamber</span></div><select class="sub" id="revSel"></select></div>
-      <div class="row"><div class="lbl"><span>Reverb Mix</span><b id="vRevM">32%</b></div><input type="range" id="revM" min="0" max="100" value="32"></div>
+      <div class="row"><div class="lbl"><span>Reverb Mix</span><b id="vRevM">32%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="revM" min="0" max="100" value="32"></div>
     </div>
   </div>
   <div class="pane" id="p3">
     <div class="card">
       <div class="lbl"><h4>TAPE WOW & FLUTTER</h4><span class="pill-tag" id="tapeStatus">Bypassed (Off)</span></div>
       <div class="row"><div class="lbl"><span>Tape Machine Preset</span></div><select class="sub" id="tapeSel"></select></div>
-      <div class="row"><div class="lbl"><span>Tape Mix (0% = Off)</span><b id="vTape">Off (0%)</b></div><input type="range" id="tapeM" min="0" max="100" value="0"></div>
-      <div class="row"><div class="lbl"><span>Input High-Pass Filter</span><b id="vHp">120 Hz</b></div><input type="range" id="hp" min="30" max="800" value="120"></div>
-      <div class="row"><div class="lbl"><span>Input Low-Pass Filter</span><b id="vLp">8.4 kHz</b></div><input type="range" id="lp" min="800" max="15000" value="8400"></div>
+      <div class="row"><div class="lbl"><span>Tape Mix (0% = Off)</span><b id="vTape">Off (0%)</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="tapeM" min="0" max="100" value="0"></div>
+      <div class="row"><div class="lbl"><span>Input High-Pass Filter</span><b id="vHp">120 Hz</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="hp" min="30" max="800" value="120"></div>
+      <div class="row"><div class="lbl"><span>Input Low-Pass Filter</span><b id="vLp">8.4 kHz</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="lp" min="800" max="15000" value="8400"></div>
     </div>
     <div class="card">
       <div class="lbl"><h4>MASTER GLUE COMPRESSOR</h4><button id="btnComp" class="on" style="padding:4px 10px;font-size:11px">ON</button></div>
       <div class="sub-desc">Cohesively balances pluck transients, shimmer grains, and reverb tails</div>
-      <div class="row"><div class="lbl"><span>Threshold</span><b id="vCmp">-14.0 dB</b></div><input type="range" id="cmpT" min="-36" max="0" step="0.5" value="-14"></div>
-      <div class="row"><div class="lbl"><span>Ratio</span><b id="vRat">5.5 : 1</b></div><input type="range" id="cmpR" min="1" max="12" step="0.5" value="5.5"></div>
+      <div class="row"><div class="lbl"><span>Threshold</span><b id="vCmp">-14.0 dB</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="cmpT" min="-36" max="0" step="0.5" value="-14"></div>
+      <div class="row"><div class="lbl"><span>Ratio</span><b id="vRat">5.5 : 1</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="cmpR" min="1" max="12" step="0.5" value="5.5"></div>
     </div>
   </div>
 </div>
@@ -307,33 +307,46 @@ document.getElementById("btnRec").onclick=e=>{
     document.getElementById("recModal").style.display="flex";
   }
 };
-document.getElementById("recCancel").onclick=()=>{document.getElementById("recModal").style.display="none";};
-document.getElementById("recSave").onclick=()=>{
+document.getElementById("recSave").onclick=async()=>{
   document.getElementById("recModal").style.display="none";
   const st=document.getElementById("topStatus");
-  if(!window._recL||!window._recL.length){st.textContent="Nothing recorded yet!";return;}
+  if(!window._recL||!window._recL.length){st.textContent="Nothing recorded!";return;}
   const blob=encodeWav(window._recL,window._recR,ctx.sampleRate);
   let name=(document.getElementById("recName").value||"Bubblegum.wav").trim();
   if(!name.endsWith(".wav"))name+=".wav";
+  let folder=(document.getElementById("recPath").value||"Documents/Bubblegum").trim().replace(/^\/+|\/+$/g,"");
   if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
     const reader=new FileReader();
     reader.onloadend=async()=>{
       const b64=reader.result.split(",")[1];
       const FS=window.Capacitor.Plugins.Filesystem;
       try{
-        await FS.writeFile({path:"Bubblegum/"+name,data:b64,directory:"DOCUMENTS",recursive:true});
-        st.textContent="Saved: Documents/Bubblegum/"+name;
+        await FS.writeFile({path:folder+"/"+name,data:b64,directory:"DOCUMENTS",recursive:true});
+        st.textContent="Saved: Documents/"+folder+"/"+name;
       }catch(e1){
         try{
           await FS.writeFile({path:name,data:b64,directory:"DATA",recursive:true});
           st.textContent="Saved in App Data: "+name;
-        }catch(e2){st.textContent="Save err: "+e2.message;}
+        }catch(e2){st.textContent="Err: "+e2.message;}
       }
     };
     reader.readAsDataURL(blob);
   }else{
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
     st.textContent="Downloaded: "+name;
+  }
+};
+document.getElementById("recShare").onclick=async()=>{
+  document.getElementById("recModal").style.display="none";
+  if(!window._recL||!window._recL.length)return;
+  const blob=encodeWav(window._recL,window._recR,ctx.sampleRate);
+  let name=(document.getElementById("recName").value||"Bubblegum.wav").trim();
+  if(!name.endsWith(".wav"))name+=".wav";
+  const file=new File([blob],name,{type:"audio/wav"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});}catch(e){}
+  }else{
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
   }
 };
 ["lSub","lMid","lHi"].forEach((id,i)=>document.getElementById(id).onclick=e=>{layerOn[i]=!layerOn[i];e.target.classList.toggle("on",layerOn[i]);});
@@ -362,7 +375,7 @@ function bind(){
 document.querySelectorAll("input,select").forEach(el=>["input","change","pointermove"].forEach(ev=>el.addEventListener(ev,()=>{bind();syncParams();})));bind();
 const cvs=document.getElementById("scope"),c2d=cvs.getContext("2d");
 function draw(){
-  requestAnimationFrame(draw);const w=cvs.width=cvs.offsetWidth,h=cvs.height=cvs.offsetHeight;c2d.clearRect(0,0,w,h);
+  requestAnimationFrame(draw);bind();const w=cvs.width=cvs.offsetWidth,h=cvs.height=cvs.offsetHeight;c2d.clearRect(0,0,w,h);
   c2d.strokeStyle="#E66386";c2d.lineWidth=2.2;c2d.beginPath();
   if(analyser&&playing){const buf=new Uint8Array(analyser.frequencyBinCount);analyser.getByteTimeDomainData(buf);for(let i=0;i<buf.length;i++){const x=(i/buf.length)*w,y=(buf[i]/128)*h/2;i?c2d.lineTo(x,y):c2d.moveTo(x,y);}}
   else{c2d.moveTo(0,h/2);c2d.lineTo(w,h/2);}c2d.stroke();
@@ -370,6 +383,6 @@ function draw(){
 }
 draw();
 </script>
-<div id="recModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:16px"><div style="background:#1e1418;border:1px solid rgba(232,158,184,.4);border-radius:20px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px #000"><h3 style="margin:0 0 12px;font-size:16px;color:#fff">Save Recording</h3><div class="row"><div class="lbl"><span>Format</span></div><select class="sub" id="recFmt"><option value="wav">WAV (16-bit Studio)</option></select></div><div class="row"><div class="lbl"><span>Save Folder</span></div><select class="sub" id="recDir"><option value="Documents/Bubblegum">Documents/Bubblegum</option><option value="Download">Download</option></select></div><div class="row"><div class="lbl"><span>File Name</span></div><input id="recName" style="width:100%;padding:8px 10px;border-radius:12px;background:#26101b;color:#fff;border:1px solid rgba(232,158,184,.3);font-size:13px"></div><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button id="recCancel">Cancel</button><button id="recSave" class="on">Save</button></div></div></div>
+<div id="recModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px"><div style="background:#1e1418;border:1px solid rgba(232,158,184,.45);border-radius:20px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px #000"><h3 style="margin:0 0 12px;font-size:16px;color:#fff">Save Recording</h3><div class="row"><div class="lbl"><span>Folder Preset</span></div><select class="sub" id="recDirSel" onchange="document.getElementById('recPath').value=this.value"><option value="Documents/Bubblegum">Documents/Bubblegum</option><option value="Music/Bubblegum">Music/Bubblegum</option><option value="Download">Download</option></select></div><div class="row"><div class="lbl"><span>Custom Folder Path</span></div><input id="recPath" value="Documents/Bubblegum" style="width:100%;padding:8px 10px;border-radius:12px;background:#26101b;color:#fff;border:1px solid rgba(232,158,184,.3);font-size:13px"></div><div class="row"><div class="lbl"><span>File Name</span></div><input id="recName" style="width:100%;padding:8px 10px;border-radius:12px;background:#26101b;color:#fff;border:1px solid rgba(232,158,184,.3);font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" onclick="document.getElementById('recModal').style.display='none'">Cancel</button><button type="button" id="recShare">System Picker</button><button type="button" id="recSave" class="on">Save</button></div></div></div>
 </body>
 </html>
