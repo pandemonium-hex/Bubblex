@@ -225,7 +225,7 @@ function initAudio(){
   master=ctx.createGain();master.gain.value=0.88;
   hpF.connect(lpF);lpF.connect(antiMud);antiMud.connect(tapeDly);tapeDly.connect(dlyL);tapeDly.connect(revPre);
   tapeDly.connect(comp);dlyWet.connect(comp);shmWet.connect(comp);revWet.connect(comp);
-  comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination);
+  comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination);const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};master.connect(recNode);recNode.connect(ctx.destination);const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};master.connect(recNode);recNode.connect(ctx.destination);const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};master.connect(recNode);recNode.connect(ctx.destination);
   if(ctx.createMediaStreamDestination){recDest=ctx.createMediaStreamDestination();master.connect(recDest);}
   syncParams();
 }
@@ -280,7 +280,53 @@ function restartProgTimer(){clearInterval(progTimer);progTimer=setInterval(()=>{
 document.getElementById('btnPlay').onclick=async e=>{initAudio();if(ctx.state!=='running')await ctx.resume();playing=!playing;e.target.textContent=playing?'⏸':'▶';e.target.classList.toggle('on',playing);clearTimeout(timer);if(playing){triggerBubble();scheduleNext();restartProgTimer();}};
 document.getElementById('btnFreeze').onclick=e=>{frozen=!frozen;e.target.classList.toggle('on',frozen);syncParams();};
 document.getElementById('btnComp').onclick=e=>{compOn=!compOn;e.target.textContent=compOn?'ON':'OFF';e.target.classList.toggle('on',compOn);syncParams();};
-document.getElementById('btnRec').onclick=e=>{initAudio();if(!recDest||!window.MediaRecorder)return;if(!mediaRec||mediaRec.state==='inactive'){chunks=[];mediaRec=new MediaRecorder(recDest.stream);mediaRec.ondataavailable=ev=>chunks.push(ev.data);mediaRec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));a.download='Bubblegum.webm';a.click();};mediaRec.start();e.target.textContent='⏹ Stop';e.target.classList.add('on');}else{mediaRec.stop();e.target.textContent='● Record WAV';e.target.classList.remove('on');}};
+function encodeWav(L,R,sr){
+  let len=0;L.forEach(a=>len+=a.length);
+  const buf=new ArrayBuffer(44+len*4),v=new DataView(buf);
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));};
+  w(0,"RIFF");v.setUint32(4,36+len*4,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);
+  v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,len*4,true);
+  let off=44;
+  for(let b=0;b<L.length;b++){for(let i=0;i<L[b].length;i++){
+    let sl=Math.max(-1,Math.min(1,L[b][i])),sr2=Math.max(-1,Math.min(1,R[b][i]));
+    v.setInt16(off,sl<0?sl*32768:sl*32767,true);off+=2;
+    v.setInt16(off,sr2<0?sr2*32768:sr2*32767,true);off+=2;
+  }}
+  return new Blob([buf],{type:"audio/wav"});
+}
+document.getElementById("btnRec").onclick=e=>{
+  initAudio();
+  if(!window._recOn){
+    window._recL=[];window._recR=[];window._recOn=true;
+    e.target.textContent="⏹ Stop";e.target.classList.add("on");
+  }else{
+    window._recOn=false;e.target.textContent="● Record WAV";e.target.classList.remove("on");
+    const d=new Date(),ts=d.toISOString().slice(0,16).replace("T","-").replace(":","-");
+    document.getElementById("recName").value="Bubblegum_"+ts+".wav";
+    document.getElementById("recModal").style.display="flex";
+  }
+};
+document.getElementById("recCancel").onclick=()=>{document.getElementById("recModal").style.display="none";};
+document.getElementById("recSave").onclick=async()=>{
+  const blob=encodeWav(window._recL,window._recR,ctx.sampleRate);
+  const name=document.getElementById("recName").value||"Bubblegum.wav";
+  const dir=document.getElementById("recDir").value;
+  document.getElementById("recModal").style.display="none";
+  if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
+    const reader=new FileReader();
+    reader.onloadend=async()=>{
+      const b64=reader.result.split(",")[1];
+      try{
+        await window.Capacitor.Plugins.Filesystem.writeFile({path:dir+"/"+name,data:b64,directory:"EXTERNAL_STORAGE",recursive:true});
+        alert("Saved to /storage/emulated/0/"+dir+"/"+name);
+      }catch(err){alert("Save error: "+err.message);}
+    };
+    reader.readAsDataURL(blob);
+  }else{
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  }
+};
 ['lSub','lMid','lHi'].forEach((id,i)=>document.getElementById(id).onclick=e=>{layerOn[i]=!layerOn[i];e.target.classList.toggle('on',layerOn[i]);});
 document.querySelectorAll('#octSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#octSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');octSpan=+b.dataset.o;refreshHarmony();});
 document.getElementById('pluckSel').onchange=e=>{const p=PLUCKS[e.target.value];document.getElementById('atk').value=p.a;document.getElementById('rel').value=p.r;document.getElementById('brt').value=p.b;bind();};
@@ -313,5 +359,6 @@ function draw(){
 }
 draw();
 </script>
+<div id="recModal" style="display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px"><div style="background:#1e1418;border:1px solid rgba(232,158,184,.35);border-radius:20px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px #000"><h3 style="margin:0 0 12px;font-size:16px;color:#fff">Save Recording</h3><div class="row"><div class="lbl"><span>Format</span></div><select class="sub" id="recFmt"><option value="wav">WAV (16-bit Studio)</option><option value="ogg">OGG / WebM</option></select></div><div class="row"><div class="lbl"><span>Save Folder</span></div><select class="sub" id="recDir"><option value="Download">Download</option><option value="Documents/Bubblegum">Documents/Bubblegum</option><option value="Music/Bubblegum">Music/Bubblegum</option></select></div><div class="row"><div class="lbl"><span>File Name</span></div><input id="recName" style="width:100%;padding:8px 10px;border-radius:12px;background:#26101b;color:#fff;border:1px solid rgba(232,158,184,.3);font-size:13px"></div><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button id="recCancel">Cancel</button><button id="recSave" class="on">Save</button></div></div></div>
 </body>
 </html>

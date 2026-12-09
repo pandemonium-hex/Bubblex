@@ -15,11 +15,15 @@ jobs:
       - run: |
           mkdir www && cp index.html www/
           npm init -y
-          npm i @capacitor/core@5 @capacitor/cli@5 @capacitor/android@5
-          npx cap init Bubblex com.pandemonium.bubblex --web-dir www
+          npm i @capacitor/core@5 @capacitor/cli@5 @capacitor/android@5 @capacitor/filesystem@5
+          npx cap init Bubblegum com.pandemonium.bubblegum --web-dir www
           npx cap add android
+          if [ -f icon.png ]; then
+            find android/app/src/main/res -name "ic_launcher*.png" -exec cp icon.png {} \;
+            find android/app/src/main/res -name "ic_launcher*.webp" -delete
+          fi
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Bubblex-APK
+          name: Bubblegum-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
