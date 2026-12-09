@@ -235,7 +235,7 @@ function initAudio(){
   revPre=ctx.createDelay(0.5);revNode=ctx.createConvolver();revNode.buffer=makeImpulse(4.8,1.7);revWet=ctx.createGain();
   revPre.connect(revNode);revNode.connect(revWet);
   comp=ctx.createDynamicsCompressor();comp.attack.value=0.01;comp.release.value=0.18;
-  analyser=ctx.createAnalyser();analyser.fftSize=256;
+  analyser=window.analyser=ctx.createAnalyser();analyser.fftSize=256;
   master=ctx.createGain();master.gain.value=0.88;
   hpF.connect(lpF);lpF.connect(antiMud);antiMud.connect(tapeDly);tapeDly.connect(dlyL);tapeDly.connect(revPre);
   tapeDly.connect(comp);dlyWet.connect(comp);shmWet.connect(comp);revWet.connect(comp);
@@ -291,7 +291,7 @@ function refreshHarmony(){
   prg.c.forEach((st,i)=>{const b=document.createElement('span');b.className='badge'+(i===(progIdx%prg.c.length)?' cur':'');b.textContent=`${NOTES[(+document.getElementById('rootSel').value+st[0])%12]} · ${prg.l[i]}`;box.appendChild(b);});
 }
 function restartProgTimer(){clearInterval(progTimer);progTimer=setInterval(()=>{if(playing&&PROGS[document.getElementById('progSel').value].c){progIdx++;refreshHarmony();}},+document.getElementById('pace').value*1000);}
-document.getElementById('btnPlay').onclick=async e=>{initAudio();if(ctx.state!=='running')await ctx.resume();playing=!playing;e.target.textContent=playing?'⏸':'▶';e.target.classList.toggle('on',playing);clearTimeout(timer);if(playing){triggerBubble();scheduleNext();restartProgTimer();}};
+document.getElementById('btnPlay').onclick=async e=>{initAudio();if(ctx.state!=='running')await ctx.resume();playing=window.playing=!playing;e.target.textContent=playing?'⏸':'▶';e.target.classList.toggle('on',playing);clearTimeout(timer);if(playing){triggerBubble();scheduleNext();restartProgTimer();}};
 document.getElementById('btnFreeze').onclick=e=>{frozen=!frozen;e.target.classList.toggle('on',frozen);syncParams();};
 document.getElementById('btnComp').onclick=e=>{compOn=!compOn;e.target.textContent=compOn?'ON':'OFF';e.target.classList.toggle('on',compOn);syncParams();};
 function encodeWav(L,R,sr){
@@ -376,7 +376,7 @@ function bind(){
   refreshHarmony();
 }
 document.querySelectorAll("input,select").forEach(el=>["input","change","pointermove"].forEach(ev=>el.addEventListener(ev,()=>{bind();syncParams();})));bind();
-const cvs=document.getElementById("scope"),c2d=cvs.getContext("2d");
+if(false){const cvs=document.getElementById("scope"),c2d=cvs.getContext("2d");
 function draw(){
   requestAnimationFrame(draw);bind();const w=cvs.width=cvs.offsetWidth,h=cvs.height=cvs.offsetHeight;c2d.clearRect(0,0,w,h);
   c2d.strokeStyle="#E84A5F";c2d.lineWidth=2.2;c2d.beginPath();
@@ -384,7 +384,7 @@ function draw(){
   else{c2d.moveTo(0,h/2);c2d.lineTo(w,h/2);}c2d.stroke();
   for(let i=dots.length-1;i>=0;i--){const d=dots[i];d.y-=0.004;d.a-=0.018;if(d.a<=0){dots.splice(i,1);continue;}c2d.beginPath();c2d.arc(d.x*w,d.y*h,d.r,0,Math.PI*2);c2d.strokeStyle=`rgba(244,154,166,${d.a})`;c2d.fillStyle=`rgba(200,45,66,${d.a*0.35})`;c2d.fill();c2d.stroke();}
 }
-draw();
+}
 </script>
 <div id="recModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px"><div style="background:#1c080a;border:1px solid rgba(244,154,166,.45);border-radius:20px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px #000"><h3 style="margin:0 0 12px;font-size:16px;color:#fff">Save Recording</h3><div class="row"><div class="lbl"><span>Folder Preset</span></div><select class="sub" id="recDirSel" onchange="document.getElementById('recPath').value=this.value"><option value="Download">Download (/storage/emulated/0/Download)</option><option value="Documents/ColaFizz">Documents/ColaFizz</option><option value="Music/Bubblegum">Music/Bubblegum</option><option value="Download">Download</option></select></div><div class="row"><div class="lbl"><span>Custom Folder Path</span></div><input id="recPath" value="Download" style="width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(244,154,166,.3);font-size:13px"></div><div class="row"><div class="lbl"><span>File Name</span></div><input id="recName" style="width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(244,154,166,.3);font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" onclick="document.getElementById('recModal').style.display='none'">Cancel</button><button type="button" id="recShare">System Picker</button><button type="button" id="recSave" class="on">Save</button></div></div></div>
 <script src="save.js"></script><script src="scope.js"></script></body>
