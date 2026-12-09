@@ -7,6 +7,19 @@
   opt.value = "4";
   opt.textContent = "Elements";
   nav.appendChild(opt);
+  const mOpt = nav.querySelector("option[value='3']");
+  if (mOpt) nav.insertBefore(opt, mOpt);
+  setTimeout(() => {
+    const p3 = document.getElementById("p3");
+    const compCard = document.getElementById("btnComp")?.closest(".card");
+    if (p3 && compCard) p3.appendChild(compCard);
+  }, 50);
+  document.addEventListener("visibilitychange", () => {
+    if (typeof ctx !== "undefined" && ctx && typeof playing !== "undefined" && playing && ctx.state !== "running") {
+      ctx.resume().catch(() => {});
+    }
+  });
+
 
   const pane4 = document.createElement("div");
   pane4.className = "pane";

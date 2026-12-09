@@ -4,7 +4,7 @@
   const origTrigger = window.triggerBubble;
   if (typeof origTrigger === "function") {
     window.triggerBubble = function() {
-      if (document.hidden || activeVoices >= MAX_VOICES) return;
+      if (activeVoices >= MAX_VOICES) return;
       activeVoices++;
       setTimeout(() => { activeVoices = Math.max(0, activeVoices - 1); }, 650);
       origTrigger();
