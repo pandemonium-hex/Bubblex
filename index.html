@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bubblex Synth</title>
+<style>
+:root{--bg:#12080d;--card:rgba(28,12,20,.82);--p1:#E66386;--p2:#DB5079;--p3:#E89EB8;--txt:#fff5f8;--mut:#c996a8}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:radial-gradient(circle at 20% 15%,#2b101d 0%,var(--bg) 65%);color:var(--txt);min-height:100vh;overflow-x:hidden;padding:12px}
+.bubbles-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bubbles-bg span{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),rgba(230,99,134,.18) 55%,rgba(219,80,121,.05) 100%);box-shadow:inset 0 0 12px rgba(255,255,255,.25);animation:floatUp linear infinite}
+@keyframes floatUp{0%{transform:translateY(105vh) scale(.8);opacity:0}20%{opacity:.7}80%{opacity:.5}100%{transform:translateY(-15vh) scale(1.15);opacity:0}}
+.app{position:relative;z-index:1;max-width:860px;margin:0 auto;background:var(--card);backdrop-filter:blur(18px);border:1px solid rgba(232,158,184,.25);border-radius:28px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.2)}
+.hdr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(232,158,184,.15)}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:-.5px}
+.dot{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--p1) 60%,var(--p2));box-shadow:0 0 14px var(--p1)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:none;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(145deg,rgba(230,99,134,.35),rgba(219,80,121,.2));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 2px 4px rgba(255,255,255,.25),0 4px 12px rgba(0,0,0,.3);transition:.15s}
+button:active{transform:scale(.96)}
+button.on{background:linear-gradient(145deg,var(--p1),var(--p2));box-shadow:inset 0 2px 6px rgba(255,255,255,.5),0 0 18px rgba(230,99,134,.6)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:rgba(0,0,0,.3);padding:5px;border-radius:999px;overflow-x:auto}
+.tab{flex:1;text-align:center;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:none;box-shadow:none}
+.tab.active{background:linear-gradient(145deg,var(--p1),var(--p2));color:#fff;box-shadow:inset 0 1px 3px rgba(255,255,255,.45)}
+.pane{display:none;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pane.active{display:grid}
+.box{background:rgba(255,255,255,.04);border:1px solid rgba(232,158,184,.14);border-radius:20px;padding:12px}
+.box h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--p3)}
+.row{margin-bottom:10px}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+.lbl b{color:var(--txt)}
+input[type=range]{-webkit-appearance:none;width:100%;height:10px;border-radius:999px;background:rgba(0,0,0,.45);outline:none;border:1px solid rgba(232,158,184,.2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,var(--p3) 35%,var(--p1) 75%,var(--p2) 100%);box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 -2px 4px rgba(0,0,0,.2);cursor:pointer}
+select{width:100%;padding:8px 12px;border-radius:14px;background:#24101a;color:#fff;border:1px solid rgba(232,158,184,.3);font-size:13px;outline:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 11px;font-size:12px}
+.chord-pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(230,99,134,.2);border:1px solid var(--p1);font-size:12px;color:var(--p3);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="bubbles-bg" id="bg"></div>
+<div class="app">
+  <div class="hdr">
+    <div class="brand"><span class="dot"></span>Bubblex</div>
+    <div class="actions">
+      <button id="btnPlay">▶ Start Bubbles</button>
+      <button id="btnFreeze">❄ Freeze</button>
+      <button id="btnRec">● Rec WAV</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-t="0">Bubbles & Tone</button>
+    <button class="tab" data-t="1">Harmony & Chords</button>
+    <button class="tab" data-t="2">Delay & Shimmer</button>
+    <button class="tab" data-t="3">Tape, Reverb & Master</button>
+  </div>
+  <div class="pane active" id="p0">
+    <div class="box">
+      <h3>Pluck Preset & Envelope</h3>
+      <div class="row"><div class="lbl"><span>Bubble Character</span></div><select id="pluckPreset"></select></div>
+      <div class="row"><div class="lbl"><span>Attack</span><b id="vAtk">4 ms</b></div><input type="range" id="atk" min="1" max="80" value="4"></div>
+      <div class="row"><div class="lbl"><span>Release</span><b id="vRel">140 ms</b></div><input type="range" id="rel" min="40" max="650" value="140"></div>
+      <div class="row"><div class="lbl"><span>Brightness</span><b id="vBrt">55%</b></div><input type="range" id="brt" min="0" max="100" value="55"></div>
+    </div>
+    <div class="box">
+      <h3>Flow & Register Layers</h3>
+      <div class="row"><div class="lbl"><span>Bubble Speed</span><b id="vSpd">4.5 /s</b></div><input type="range" id="spd" min="0.5" max="14" step="0.5" value="4.5"></div>
+      <div class="row"><div class="lbl"><span>Concentration (Burst)</span><b id="vCon">40%</b></div><input type="range" id="con" min="0" max="100" value="40"></div>
+      <div class="row"><div class="lbl"><span>Bass Bubbles</span><b id="vLow">75%</b></div><input type="range" id="lowL" min="0" max="100" value="75"></div>
+      <div class="row"><div class="lbl"><span>Mid Bubbles</span><b id="vMid">85%</b></div><input type="range" id="midL" min="0" max="100" value="85"></div>
+      <div class="row"><div class="lbl"><span>High Sparkles</span><b id="vHi">70%</b></div><input type="range" id="hiL" min="0" max="100" value="70"></div>
+    </div>
+  </div>
+  <div class="pane" id="p1">
+    <div class="box">
+      <h3>Key, Scale & Range</h3>
+      <div class="row"><div class="lbl"><span>Root Note</span></div><select id="rootNote"></select></div>
+      <div class="row"><div class="lbl"><span>Octave Span</span><b id="vOct">2 Oct</b></div><input type="range" id="oct" min="1" max="3" step="1" value="2"></div>
+      <div class="row"><div class="lbl"><span>Mellow Scale / Chord</span></div><select id="scaleSel"></select></div>
+    </div>
+    <div class="box">
+      <h3>Chord Progression Engine</h3>
+      <div class="row"><button id="btnProg" class="chip">Auto Progression: OFF</button></div>
+      <div class="row"><div class="lbl"><span>Progression Preset (22)</span></div><select id="progSel"></select></div>
+      <div class="row"><div class="lbl"><span>Change Interval</span><b id="vPrgSpd">4.0 s</b></div><input type="range" id="prgSpd" min="1.5" max="12" step="0.5" value="4"></div>
+      <div class="chord-pill" id="curChord">Current: Root Mode</div>
+    </div>
+  </div>
+  <div class="pane" id="p2">
+    <div class="box">
+      <h3>Hypnotic & Ping-Pong Delay</h3>
+      <div class="row"><div class="lbl"><span>Delay Preset</span></div><select id="dlyPreset"></select></div>
+      <div class="row"><div class="lbl"><span>Delay Time</span><b id="vDlyT">340 ms</b></div><input type="range" id="dlyT" min="60" max="900" value="340"></div>
+      <div class="row"><div class="lbl"><span>Feedback</span><b id="vDlyF">52%</b></div><input type="range" id="dlyF" min="0" max="88" value="52"></div>
+      <div class="row"><div class="lbl"><span>Delay Mix (0=Off)</span><b id="vDlyM">45%</b></div><input type="range" id="dlyM" min="0" max="100" value="45"></div>
+    </div>
+    <div class="box">
+      <h3>Crystalline Shimmer</h3>
+      <div class="row"><div class="lbl"><span>Shimmer Pitch</span><b id="vShmP">+12 st</b></div><input type="range" id="shmP" min="-12" max="24" step="1" value="12"></div>
+      <div class="row"><div class="lbl"><span>Shimmer Mix (0=Off)</span><b id="vShmM">35%</b></div><input type="range" id="shmM" min="0" max="100" value="35"></div>
+    </div>
+  </div>
+  <div class="pane" id="p3">
+    <div class="box">
+      <h3>Input Filters & Tape</h3>
+      <div class="row"><div class="lbl"><span>Input High-Pass</span><b id="vHp">180 Hz</b></div><input type="range" id="hp" min="40" max="800" value="180"></div>
+      <div class="row"><div class="lbl"><span>Input Low-Pass</span><b id="vLp">5200 Hz</b></div><input type="range" id="lp" min="800" max="14000" value="5200"></div>
+      <div class="row"><div class="lbl"><span>Tape Wow & Flutter</span></div><select id="tapePreset"></select></div>
+      <div class="row"><div class="lbl"><span>Tape Mix (0=Off)</span><b id="vTape">0%</b></div><input type="range" id="tapeM" min="0" max="100" value="0"></div>
+    </div>
+    <div class="box">
+      <h3>Room Reverb & Master Comp</h3>
+      <div class="row"><div class="lbl"><span>Room Character</span></div><select id="revRoom"></select></div>
+      <div class="row"><div class="lbl"><span>Pre-Delay</span><b id="vRevD">25 ms</b></div><input type="range" id="revD" min="0" max="150" value="25"></div>
+      <div class="row"><div class="lbl"><span>Reverb Mix (0=Off)</span><b id="vRevM">40%</b></div><input type="range" id="revM" min="0" max="100" value="40"></div>
+      <div class="row"><div class="lbl"><span>Master Comp Threshold</span><b id="vCmp">-16 dB</b></div><input type="range" id="cmpT" min="-36" max="0" value="-16"></div>
+    </div>
+  </div>
+</div>
+<script>
+const bg=document.getElementById('bg');
+for(let i=0;i<22;i++){const s=document.createElement('span');const sz=18+Math.random()*58;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${9+Math.random()*14}s;animation-delay:${-Math.random()*15}s`;bg.appendChild(s);}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.pane').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('p'+b.dataset.t).classList.add('active');});
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const PLUCKS=[
+  {n:'Hollow Glass Drop',a:3,r:110,b:60},{n:'Pure Bubble Pop',a:2,r:85,b:50},{n:'Champagne Fizz',a:1,r:65,b:78},
+  {n:'Velvet Hollow Square',a:14,r:210,b:35},{n:'Soft Air Marimba',a:8,r:170,b:45},{n:'Crystalline Pin',a:1,r:95,b:85},
+  {n:'Deep Water Bloop',a:18,r:190,b:28},{n:'Ethereal Dew',a:25,r:340,b:52},{n:'Micro Click Pluck',a:1,r:50,b:70},
+  {n:'Floating Bell Hollow',a:6,r:420,b:65},{n:'Muted Cloud Pluck',a:12,r:150,b:30},{n:'Silk Flute Tip',a:32,r:280,b:48}
+];
+const SCALES={
+  'Major Pentatonic':[0,2,4,7,9],'Minor Pentatonic':[0,3,5,7,10],'Mellow Maj9':[0,4,7,11,14],
+  'Deep Min11':[0,3,7,10,14,17],'Quartal Bill Evans':[0,5,10,15,20],'Lush Maj7#11':[0,4,7,11,14,18],
+  'Neo-Soul Min9':[0,3,7,10,14],'Floating 6/9':[0,4,7,9,14],'Mellow Sus2':[0,2,7,14],
+  'Floating Sus4':[0,5,7,12],'Maiden 9sus4':[0,5,7,10,14],'Velvet 13sus4':[0,5,9,10,14],
+  'Min7sus4':[0,5,7,10],'Hirajoshi Air':[0,2,3,7,8],'Lydian Glass':[0,4,6,7,11,14],'Dorian Mellow':[0,2,3,7,9,10]
+};
+const PROGS=[
+  {n:'Neo-Soul Silk',c:[[5,[0,4,7,11,14]],[4,[0,3,7,10]],[2,[0,3,7,10,14]],[0,[0,4,7,11,14]]],l:['IVmaj9','IIIm7','IIm9','Imaj9']},
+  {n:'Midnight Rhodes',c:[[2,[0,3,7,10,14]],[5,[0,3,7,10,14]],[8,[0,4,7,11,14]],[7,[0,5,7,12]]],l:['IIm9','IVm9','bVImaj9','Vsus4']},
+  {n:'Golden Hour',c:[[0,[0,4,7,11,14]],[9,[0,3,7,10,14,17]],[5,[0,4,7,11,14]],[7,[0,5,7,12]]],l:['Imaj9','VIm11','IVmaj9','Vsus4']},
+  {n:'Warm Rain',c:[[2,[0,3,7,10,14]],[7,[0,5,7,12]],[0,[0,4,7,11,14]],[9,[0,3,7,10,14]]],l:['IIm9','Vsus4','Imaj9','VIm9']},
+  {n:'Soft Cloud',c:[[8,[0,4,7,11,14]],[10,[0,3,7,10,14,17]],[0,[0,3,7,10,14]],[5,[0,4,7,11,14]]],l:['bVImaj9','bVIIm11','Im9','IVmaj9']},
+  {n:'Amber Breeze',c:[[5,[0,4,7,11,14]],[7,[0,2,7,14]],[4,[0,3,7,10,14]],[9,[0,3,7,10,14,17]]],l:['IVmaj9','Vsus2','IIIm9','VIm11']},
+  {n:'Dorian Drift',c:[[0,[0,3,7,10,14]],[5,[0,4,7,11,14]],[10,[0,4,7,11]],[0,[0,2,7,14]]],l:['Im9','IVmaj9','bVIImaj7','Isus2']},
+  {n:'Lydian Horizon',c:[[0,[0,4,7,11,14]],[2,[0,3,7,10,14,17]],[5,[0,4,7,11]],[0,[0,5,7,12]]],l:['Imaj9','IIm11','IVmaj7','Isus4']},
+  {n:'Night Modal',c:[[0,[0,3,7,10,14,17]],[8,[0,4,7,11,14]],[5,[0,3,7,10,14]],[0,[0,2,7,14]]],l:['Im11','bVImaj9','IVm9','Isus2']},
+  {n:'Velvet Space',c:[[0,[0,4,7,11]],[4,[0,3,7,10]],[9,[0,3,7,10,14]],[5,[0,4,7,11,14]]],l:['Imaj7','IIIm7','VIm9','IVmaj9']},
+  {n:'Morning Impressionism',c:[[0,[0,4,7,11,14]],[2,[0,3,7,10,14,17]],[5,[0,4,7,11,14]],[9,[0,2,7,14]]],l:['Imaj9','IIm11','IVmaj9','VIsus2']},
+  {n:'Quiet Semitone',c:[[0,[0,3,7,10,14]],[1,[0,4,7,11,14]],[0,[0,3,7,10,14,17]],[10,[0,4,7,11,14]]],l:['Im9','bIImaj9','Im11','bVIImaj9']},
+  {n:'Quartal Horizon',c:[[0,[0,2,7,14]],[5,[0,5,7,12]],[10,[0,4,7,11,14]],[5,[0,4,7,11,14]]],l:['Isus2','IVsus4','bVIImaj9','IVmaj9']},
+  {n:'Floating Lydian',c:[[0,[0,4,7,11,14,18]],[2,[0,4,7,11,14]],[5,[0,4,7,11,14]],[0,[0,2,7,14]]],l:['Imaj7#11','IImaj9','IVmaj9','Isus2']},
+  {n:'Rain Outside',c:[[0,[0,3,7,10,14]],[9,[0,3,7,10,14]],[2,[0,3,7,10,14]],[7,[0,5,7,10,14]]],l:['Im9','VIm9','IIm9','V7sus4']},
+  {n:'Cassette Memory',c:[[5,[0,4,7,11,14]],[7,[0,5,7,10,14]],[4,[0,3,7,10]],[9,[0,3,7,10,14]]],l:['IVmaj9','V7sus4','IIIm7','VIm9']},
+  {n:'Night Tea',c:[[0,[0,3,7,10]],[5,[0,3,7,10]],[8,[0,4,7,11,14]],[3,[0,4,7,11,14]]],l:['Im7','IVm7','bVIImaj9','bIIImaj9']},
+  {n:'Sunday Vinyl',c:[[0,[0,4,7,11,14]],[9,[0,3,7,10]],[5,[0,4,7,11]],[0,[0,5,7,12]]],l:['Imaj9','VIm7','IVmaj7','Isus4']},
+  {n:'Orbital Dawn',c:[[0,[0,2,7,14]],[8,[0,4,7,11,14]],[3,[0,4,7,11,14]],[8,[0,4,7,11]]],l:['Isus2','bVImaj9','bIIImaj9','bVIImaj7']},
+  {n:'Deep Ocean',c:[[0,[0,3,7,10,14,17]],[10,[0,4,7,11]],[5,[0,2,7,14]],[7,[0,5,7,12]]],l:['Im11','bVIImaj7','IVsus2','Vsus4']},
+  {n:'Northern Lights',c:[[0,[0,4,7,11,14]],[7,[0,5,7,12]],[9,[0,3,7,10,14,17]],[5,[0,4,7,11,14]]],l:['Imaj9','Vsus4','VIm11','IVmaj9']},
+  {n:'Astral Drift',c:[[0,[0,5,7,12]],[5,[0,4,7,11,14,18]],[9,[0,3,7,10,14,17]],[8,[0,4,7,11,14]]],l:['Isus4','IVmaj7#11','VIm11','bVImaj9']}
+];
+const DELAYS=[
+  {n:'Cathedral Scatter',t:420,f:68,pp:0},{n:'Crystal Dust',t:290,f:62,pp:1},{n:'Hypnotic Spiral 1',t:375,f:74,pp:0},
+  {n:'Hypnotic Polyrhythm',t:510,f:70,pp:1},{n:'Hypnotic Mist',t:640,f:76,pp:0},{n:'Hypnotic Trance Dotted',t:450,f:66,pp:1},
+  {n:'Hypnotic Infinity',t:780,f:80,pp:0},{n:'Ping-Pong Glass',t:260,f:55,pp:1},{n:'Ping-Pong Wide',t:350,f:60,pp:1},
+  {n:'Ping-Pong Champagne',t:190,f:52,pp:1},{n:'Ping-Pong Horizon',t:480,f:64,pp:1}
+];
+const TAPES=[{n:'VHS Warmth',r:0.6,d:0.0025},{n:'Lo-Fi Wobble',r:1.4,d:0.0045},{n:'Dusty Cassette',r:2.1,d:0.003},{n:'Worn Reel',r:0.35,d:0.006},{n:'Subtle Drift',r:0.4,d:0.0012}];
+const ROOMS=[{n:'Crystal Glass Room',sec:1.6,dec:2.5},{n:'Grand Cathedral',sec:4.2,dec:1.8},{n:'Airy Hall',sec:2.8,dec:2.1},{n:'Small Velvet Booth',sec:0.8,dec:3.2},{n:'Infinite Cloud',sec:5.5,dec:1.4}];
+const fill=(id,arr,fn)=>arr.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=fn(x);document.getElementById(id).appendChild(o);});
+fill('pluckPreset',PLUCKS,x=>x.n);fill('rootNote',NOTES,x=>x);fill('scaleSel',Object.keys(SCALES),x=>x);
+fill('progSel',PROGS,x=>`${x.n} (${x.l.join(' → ')})`);fill('dlyPreset',DELAYS,x=>x.n);fill('tapePreset',TAPES,x=>x.n);fill('revRoom',ROOMS,x=>x.n);
+let ctx,master,hpF,lpF,antiMud,dlyL,dlyR,dlyFbL,dlyFbR,dlyWet,shmWet,revNode,revPre,revWet,comp,tapeDly,tapeLfo,tapeGain,recDest,mediaRec,chunks=[];
+let playing=false,frozen=false,progOn=false,progIdx=0,timer=null,progTimer=null,ppMode=0;
+function makeImpulse(sec,dec){const len=ctx.sampleRate*sec,buf=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,dec);}return buf;}
+function initAudio(){
+  if(ctx)return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  hpF=ctx.createBiquadFilter();hpF.type='highpass';hpF.Q.value=0.5;
+  lpF=ctx.createBiquadFilter();lpF.type='lowpass';lpF.Q.value=0.5;
+  antiMud=ctx.createBiquadFilter();antiMud.type='peaking';antiMud.frequency.value=320;antiMud.Q.value=0.9;antiMud.gain.value=-6;
+  tapeDly=ctx.createDelay(0.1);tapeDly.delayTime.value=0.015;
+  tapeLfo=ctx.createOscillator();tapeLfo.frequency.value=0.6;
+  tapeGain=ctx.createGain();tapeGain.gain.value=0;
+  tapeLfo.connect(tapeGain);tapeGain.connect(tapeDly.delayTime);tapeLfo.start();
+  dlyL=ctx.createDelay(2);dlyR=ctx.createDelay(2);dlyFbL=ctx.createGain();dlyFbR=ctx.createGain();
+  const dlyHp=ctx.createBiquadFilter();dlyHp.type='highpass';dlyHp.frequency.value=280;dlyHp.Q.value=0.5;
+  const merger=ctx.createChannelMerger(2);dlyWet=ctx.createGain();shmWet=ctx.createGain();
+  dlyL.connect(dlyHp);dlyHp.connect(dlyFbL);dlyFbL.connect(dlyR);dlyR.connect(dlyFbR);dlyFbR.connect(dlyL);
+  dlyL.connect(merger,0,0);dlyR.connect(merger,0,1);merger.connect(dlyWet);
+  revPre=ctx.createDelay(0.5);revNode=ctx.createConvolver();revNode.buffer=makeImpulse(1.6,2.5);revWet=ctx.createGain();
+  revPre.connect(revNode);revNode.connect(revWet);
+  comp=ctx.createDynamicsCompressor();comp.ratio.value=4;comp.attack.value=0.01;comp.release.value=0.18;
+  master=ctx.createGain();master.gain.value=0.85;recDest=ctx.createMediaStreamDestination();
+  hpF.connect(lpF);lpF.connect(antiMud);antiMud.connect(tapeDly);tapeDly.connect(dlyL);tapeDly.connect(revPre);
+  tapeDly.connect(comp);dlyWet.connect(comp);shmWet.connect(comp);revWet.connect(comp);
+  comp.connect(master);master.connect(ctx.destination);master.connect(recDest);syncParams();
+}
+function syncParams(){
+  if(!ctx)return;const g=id=>+document.getElementById(id).value;
+  hpF.frequency.value=g('hp');lpF.frequency.value=g('lp');
+  const dm=g('dlyM')/100,sm=g('shmM')/100,rm=g('revM')/100,tm=g('tapeM')/100;
+  dlyL.delayTime.value=g('dlyT')/1000;dlyR.delayTime.value=(g('dlyT')/1000)*(ppMode?1.33:1.05);
+  const fb=frozen?0.992:(dm===0?0:g('dlyF')/100);dlyFbL.gain.value=fb;dlyFbR.gain.value=fb;
+  dlyWet.gain.value=dm===0?0:dm*0.75;shmWet.gain.value=sm===0?0:sm*0.55;
+  revPre.delayTime.value=g('revD')/1000;revWet.gain.value=rm===0?0:rm*0.7;comp.threshold.value=g('cmpT');
+  const tp=TAPES[document.getElementById('tapePreset').value];tapeLfo.frequency.value=tp.r;tapeGain.gain.value=tm===0?0:tp.d*tm;
+}
+function triggerBubble(){
+  if(!ctx||!playing)return;const g=id=>+document.getElementById(id).value;
+  const root=+document.getElementById('rootNote').value,octSpan=g('oct');
+  let intervals=SCALES[document.getElementById('scaleSel').value],chordRoot=root;
+  if(progOn){const p=PROGS[document.getElementById('progSel').value],step=p.c[progIdx%p.c.length];chordRoot=(root+step[0])%12;intervals=step[1];}
+  const layers=[];
+  if(g('lowL')>5)layers.push({oct:0,w:g('lowL')});if(g('midL')>5&&octSpan>=1)layers.push({oct:1,w:g('midL')});if(g('hiL')>5&&octSpan>=2)layers.push({oct:2,w:g('hiL')});
+  if(!layers.length)return;
+  const totW=layers.reduce((a,b)=>a+b.w,0);let r=Math.random()*totW,selL=layers[0];
+  for(const l of layers){if(r<l.w){selL=l;break;}r-=l.w;}
+  const deg=intervals[Math.floor(Math.random()*intervals.length)],midi=48+chordRoot+(selL.oct*12)+deg,freq=440*Math.pow(2,(midi-69)/12);
+  const pitchNorm=Math.min(1,Math.max(0,(midi-48)/42)),vel=(selL.w/100)*(1-pitchNorm*0.68)*0.32;
+  const now=ctx.currentTime,atk=g('atk')/1000,rel=g('rel')/1000,brt=g('brt')/100;
+  const osc=ctx.createOscillator();osc.type='square';osc.frequency.setValueAtTime(freq,now);
+  const f=ctx.createBiquadFilter();f.type='lowpass';f.Q.value=0.45;
+  f.frequency.setValueAtTime(freq*(1.4+brt*4.5),now);f.frequency.exponentialRampToValueAtTime(Math.max(120,freq*1.1),now+atk+rel);
+  const env=ctx.createGain();env.gain.setValueAtTime(0.0001,now);env.gain.linearRampToValueAtTime(vel,now+atk);env.gain.exponentialRampToValueAtTime(0.0001,now+atk+rel);
+  const pan=ctx.createStereoPanner();pan.pan.value=(Math.random()*2-1)*(0.35+pitchNorm*0.55);
+  osc.connect(f);f.connect(env);env.connect(pan);pan.connect(hpF);osc.start(now);osc.stop(now+atk+rel+0.03);
+  if(g('shmM')>0){
+    const sOsc=ctx.createOscillator();sOsc.type='triangle';sOsc.frequency.setValueAtTime(freq*Math.pow(2,g('shmP')/12),now);
+    const sEnv=ctx.createGain();sEnv.gain.setValueAtTime(0.0001,now);sEnv.gain.linearRampToValueAtTime(vel*0.45,now+atk+0.09);sEnv.gain.exponentialRampToValueAtTime(0.0001,now+atk+rel*2.4+0.35);
+    sOsc.connect(sEnv);sEnv.connect(dlyL);sEnv.connect(shmWet);sOsc.start(now);sOsc.stop(now+atk+rel*2.4+0.4);
+  }
+}
+function scheduleNext(){if(!playing)return;triggerBubble();const spd=+document.getElementById('spd').value,con=+document.getElementById('con').value/100;timer=setTimeout(scheduleNext,Math.max(35,(1000/spd)*(Math.random()<con?0.22:(0.6+Math.random()*1.1))));}
+function updateChordLabel(){const root=NOTES[+document.getElementById('rootNote').value];if(!progOn){document.getElementById('curChord').textContent=`Current: ${root} (${document.getElementById('scaleSel').value})`;return;}const p=PROGS[document.getElementById('progSel').value];document.getElementById('curChord').textContent=`Current: ${root} → ${p.l[progIdx%p.l.length]} (${p.n})`;}
+document.getElementById('btnPlay').onclick=e=>{initAudio();if(ctx.state==='suspended')ctx.resume();playing=!playing;e.target.textContent=playing?'⏸ Stop Bubbles':'▶ Start Bubbles';e.target.classList.toggle('on',playing);clearTimeout(timer);if(playing)scheduleNext();};
+document.getElementById('btnFreeze').onclick=e=>{frozen=!frozen;e.target.classList.toggle('on',frozen);syncParams();};
+document.getElementById('btnProg').onclick=e=>{progOn=!progOn;progIdx=0;e.target.textContent=`Auto Progression: ${progOn?'ON':'OFF'}`;e.target.classList.toggle('on',progOn);clearInterval(progTimer);updateChordLabel();if(progOn)progTimer=setInterval(()=>{progIdx++;updateChordLabel();},+document.getElementById('prgSpd').value*1000);};
+document.getElementById('btnRec').onclick=e=>{initAudio();if(!mediaRec||mediaRec.state==='inactive'){chunks=[];mediaRec=new MediaRecorder(recDest.stream);mediaRec.ondataavailable=ev=>chunks.push(ev.data);mediaRec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));a.download='Bubblex-Texture.webm';a.click();};mediaRec.start();e.target.textContent='⏹ Stop & Save';e.target.classList.add('on');}else{mediaRec.stop();e.target.textContent='● Rec WAV';e.target.classList.remove('on');}};
+document.getElementById('pluckPreset').onchange=e=>{const p=PLUCKS[e.target.value];document.getElementById('atk').value=p.a;document.getElementById('rel').value=p.r;document.getElementById('brt').value=p.b;bindLabels();};
+document.getElementById('dlyPreset').onchange=e=>{const d=DELAYS[e.target.value];ppMode=d.pp;document.getElementById('dlyT').value=d.t;document.getElementById('dlyF').value=d.f;if(+document.getElementById('dlyM').value===0)document.getElementById('dlyM').value=45;bindLabels();syncParams();};
+document.getElementById('revRoom').onchange=e=>{if(!ctx)return;const r=ROOMS[e.target.value];revNode.buffer=makeImpulse(r.sec,r.dec);};
+function bindLabels(){const s=(id,v)=>document.getElementById(id).textContent=v;s('vAtk',document.getElementById('atk').value+' ms');s('vRel',document.getElementById('rel').value+' ms');s('vBrt',document.getElementById('brt').value+'%');s('vSpd',document.getElementById('spd').value+' /s');s('vCon',document.getElementById('con').value+'%');s('vLow',document.getElementById('lowL').value+'%');s('vMid',document.getElementById('midL').value+'%');s('vHi',document.getElementById('hiL').value+'%');s('vOct',document.getElementById('oct').value+' Oct');s('vPrgSpd',document.getElementById('prgSpd').value+' s');s('vDlyT',document.getElementById('dlyT').value+' ms');s('vDlyF',document.getElementById('dlyF').value+'%');s('vDlyM',document.getElementById('dlyM').value+'%');const sp=+document.getElementById('shmP').value;s('vShmP',(sp>0?'+':'')+sp+' st');s('vShmM',document.getElementById('shmM').value+'%');s('vHp',document.getElementById('hp').value+' Hz');s('vLp',document.getElementById('lp').value+' Hz');s('vTape',document.getElementById('tapeM').value+'%');s('vRevD',document.getElementById('revD').value+' ms');s('vRevM',document.getElementById('revM').value+'%');s('vCmp',document.getElementById('cmpT').value+' dB');updateChordLabel();}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>{bindLabels();syncParams();}));bindLabels();
+</script>
+</body>
+</html>
