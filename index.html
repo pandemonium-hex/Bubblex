@@ -359,7 +359,7 @@ function bind(){
   s("vCmp",(+document.getElementById("cmpT").value).toFixed(1)+" dB");s("vRat",(+document.getElementById("cmpR").value).toFixed(1)+" : 1");
   refreshHarmony();
 }
-document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{bind();syncParams();}));bind();
+document.querySelectorAll("input,select").forEach(el=>["input","change","pointermove"].forEach(ev=>el.addEventListener(ev,()=>{bind();syncParams();})));bind();
 const cvs=document.getElementById("scope"),c2d=cvs.getContext("2d");
 function draw(){
   requestAnimationFrame(draw);const w=cvs.width=cvs.offsetWidth,h=cvs.height=cvs.offsetHeight;c2d.clearRect(0,0,w,h);
@@ -370,5 +370,6 @@ function draw(){
 }
 draw();
 </script>
+<div id="recModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:16px"><div style="background:#1e1418;border:1px solid rgba(232,158,184,.4);border-radius:20px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px #000"><h3 style="margin:0 0 12px;font-size:16px;color:#fff">Save Recording</h3><div class="row"><div class="lbl"><span>Format</span></div><select class="sub" id="recFmt"><option value="wav">WAV (16-bit Studio)</option></select></div><div class="row"><div class="lbl"><span>Save Folder</span></div><select class="sub" id="recDir"><option value="Documents/Bubblegum">Documents/Bubblegum</option><option value="Download">Download</option></select></div><div class="row"><div class="lbl"><span>File Name</span></div><input id="recName" style="width:100%;padding:8px 10px;border-radius:12px;background:#26101b;color:#fff;border:1px solid rgba(232,158,184,.3);font-size:13px"></div><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button id="recCancel">Cancel</button><button id="recSave" class="on">Save</button></div></div></div>
 </body>
 </html>
