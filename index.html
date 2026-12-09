@@ -229,7 +229,7 @@ function initAudio(){
   tapeGain=ctx.createGain();tapeGain.gain.value=0;tapeLfo.connect(tapeGain);tapeGain.connect(tapeDly.delayTime);tapeLfo.start();
   dlyL=ctx.createDelay(2);dlyR=ctx.createDelay(2);dlyFbL=ctx.createGain();dlyFbR=ctx.createGain();
   const dlyHp=ctx.createBiquadFilter();dlyHp.type='highpass';dlyHp.frequency.value=280;dlyHp.Q.value=0.5;
-  const merger=ctx.createChannelMerger(2);dlyWet=ctx.createGain();shmWet=ctx.createGain();shmHpF=ctx.createBiquadFilter();shmHpF.type='highpass';shmHpF.Q.value=0.5;shmLpF=ctx.createBiquadFilter();shmLpF.type='lowpass';shmLpF.Q.value=0.5;shmHpF.connect(shmLpF);shmLpF.connect(shmWet);
+  const merger=ctx.createChannelMerger(2);dlyWet=ctx.createGain();shmWet=ctx.createGain();shmHpF=ctx.createBiquadFilter();shmHpF.type='highpass';shmHpF.Q.value=0.7;const shmHp2=ctx.createBiquadFilter();shmHp2.type='highpass';shmHp2.Q.value=0.7;shmLpF=ctx.createBiquadFilter();shmLpF.type='lowpass';shmLpF.Q.value=0.7;const shmLp2=ctx.createBiquadFilter();shmLp2.type='lowpass';shmLp2.Q.value=0.7;window._shmHp2=shmHp2;window._shmLp2=shmLp2;shmHpF.connect(shmHp2);shmHp2.connect(shmLpF);shmLpF.connect(shmLp2);shmLp2.connect(shmWet);shmWet.connect(dlyL);
   dlyL.connect(dlyHp);dlyHp.connect(dlyFbL);dlyFbL.connect(dlyR);dlyR.connect(dlyFbR);dlyFbR.connect(dlyL);
   dlyL.connect(merger,0,0);dlyR.connect(merger,0,1);merger.connect(dlyWet);
   revPre=ctx.createDelay(0.5);revNode=ctx.createConvolver();revNode.buffer=makeImpulse(4.8,1.7);revWet=ctx.createGain();
@@ -250,7 +250,7 @@ function syncParams(){
   const dBase=DELAYS[document.getElementById('dlySel').value].t/1000;
   dlyL.delayTime.value=dBase;dlyR.delayTime.value=dBase*(ppMode?1.33:1.06);
   const fb=frozen?0.992:(dm===0?0:g('dlyF')/100);dlyFbL.gain.value=fb;dlyFbR.gain.value=fb;
-  dlyWet.gain.value=dm===0?0:dm*0.8;shmWet.gain.value=sm===0?0:sm*0.65;shmHpF.frequency.value=g('shmHp');shmLpF.frequency.value=g('shmLp');
+  dlyWet.gain.value=dm===0?0:dm*0.8;shmWet.gain.value=sm===0?0:Math.pow(sm,1.8)*0.65;shmHpF.frequency.value=g('shmHp');shmLpF.frequency.value=g('shmLp');if(window._shmHp2)window._shmHp2.frequency.value=g('shmHp');if(window._shmLp2)window._shmLp2.frequency.value=g('shmLp');
   revPre.delayTime.value=g('preD')/1000;revWet.gain.value=rm===0?0:rm*0.75;
   comp.threshold.value=compOn?g('cmpT'):0;comp.ratio.value=compOn?g('cmpR'):1;
   const tp=TAPES[document.getElementById('tapeSel').value];tapeLfo.frequency.value=tp.r;tapeGain.gain.value=tm===0?0:tp.d*3.5*tm;lpF.frequency.value=tm===0?g('lp'):Math.min(g('lp'),14000-tm*8500);
@@ -278,7 +278,7 @@ function triggerBubble(){
   if(ctx.createStereoPanner){const pan=ctx.createStereoPanner();pan.pan.value=(Math.random()*2-1)*(0.35+pitchNorm*0.55);osc.connect(f);f.connect(env);env.connect(pan);pan.connect(hpF);}
   else{osc.connect(f);f.connect(env);env.connect(hpF);}
   osc.start(now);osc.stop(now+atk+rel+0.03);
-  if(g('shmM')>0){const sd=g('shmD')/100,grains=1+Math.floor(sd*3);for(let k=0;k<grains;k++){if(k>0&&Math.random()>sd)continue;const dt=k*(0.045+Math.random()*0.07),sOsc=ctx.createOscillator();sOsc.type='triangle';const det=(Math.random()-0.5)*14*sd;sOsc.detune.setValueAtTime(det,now+dt);sOsc.frequency.setValueAtTime(freq*Math.pow(2,g('shmP')/12),now+dt);const sEnv=ctx.createGain();sEnv.gain.setValueAtTime(0.0001,now+dt);sEnv.gain.linearRampToValueAtTime((vel*0.48)/Math.sqrt(grains),now+dt+atk+0.09);sEnv.gain.exponentialRampToValueAtTime(0.0001,now+dt+atk+rel*2.6+0.45);sOsc.connect(sEnv);sEnv.connect(dlyL);sEnv.connect(shmHpF);sOsc.start(now+dt);sOsc.stop(now+dt+atk+rel*2.6+0.5);}}
+  if(g('shmM')>0){const sd=g('shmD')/100,grains=1+Math.floor(sd*3);for(let k=0;k<grains;k++){if(k>0&&Math.random()>sd)continue;const dt=k*(0.045+Math.random()*0.07),sOsc=ctx.createOscillator();sOsc.type='triangle';const det=(Math.random()-0.5)*14*sd;sOsc.detune.setValueAtTime(det,now+dt);sOsc.frequency.setValueAtTime(freq*Math.pow(2,g('shmP')/12),now+dt);const sEnv=ctx.createGain();sEnv.gain.setValueAtTime(0.0001,now+dt);sEnv.gain.linearRampToValueAtTime((vel*0.48)/Math.sqrt(grains),now+dt+atk+0.09);sEnv.gain.exponentialRampToValueAtTime(0.0001,now+dt+atk+rel*2.6+0.45);sOsc.connect(sEnv);sEnv.connect(shmHpF);sOsc.start(now+dt);sOsc.stop(now+dt+atk+rel*2.6+0.5);}}
   dots.push({x:0.1+Math.random()*0.8,y:0.8-pitchNorm*0.6,r:3+vel*18,a:1});
 }
 function scheduleNext(){if(!playing)return;triggerBubble();const rate=+document.getElementById('rate').value,den=+document.getElementById('den').value/100;timer=setTimeout(scheduleNext,Math.max(35,(1000/(0.05+rate*0.145))*(Math.random()<den?0.24:(0.65+Math.random()*1.0))));}
