@@ -3,41 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ColaFizz</title>
+<title>Cola Y2K</title>
 <style>
-:root{--bg:#0d0405;--p1:#F40009;--p2:#B80007;--p3:#FF7A59;--txt:#fff8f6;--mut:#c79698}
+:root{--bg:#110608;--p1:#C82D42;--p2:#8F1829;--p3:#F49AA6;--txt:#fff7f8;--mut:#c48e96}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{margin:0;background:radial-gradient(circle at 50% 0%,#33090d 0%,#140406 55%,var(--bg) 100%);color:var(--txt);min-height:100vh;padding:10px;overflow-x:hidden}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#361016 0%,#170609 60%,var(--bg) 100%);color:var(--txt);min-height:100vh;padding:10px;overflow-x:hidden}
 .bubbles-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.bubbles-bg span{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),rgba(244,0,9,.18) 60%,transparent 100%);animation:floatUp linear infinite}
+.bubbles-bg span{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),rgba(200,45,66,.18) 60%,transparent 100%);animation:floatUp linear infinite}
 @keyframes floatUp{0%{transform:translateY(105vh) scale(.8);opacity:0}20%{opacity:.65}85%{opacity:.45}100%{transform:translateY(-15vh) scale(1.15);opacity:0}}
-.app{position:relative;z-index:1;max-width:880px;margin:0 auto;background:rgba(28,8,10,.62);backdrop-filter:blur(12px);border:1px solid rgba(255,120,110,.25);border-radius:24px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.app{position:relative;z-index:1;max-width:880px;margin:0 auto;background:linear-gradient(180deg,rgba(46,16,22,.62),rgba(22,7,10,.72));box-shadow:0 20px 50px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.28);backdrop-filter:blur(12px);border:1px solid rgba(244,154,166,.25);border-radius:24px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
 .top-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.status-pill{font-size:12px;font-weight:600;color:var(--p3);background:rgba(244,0,9,.15);border:1px solid rgba(244,0,9,.35);padding:6px 12px;border-radius:999px}
+.status-pill{font-size:12px;font-weight:600;color:var(--p3);background:rgba(200,45,66,.15);border:1px solid rgba(200,45,66,.35);padding:6px 12px;border-radius:999px}
 .top-btns{display:flex;gap:8px;align-items:center}
-button{border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid rgba(255,120,110,.25);box-shadow:inset 0 1px 2px rgba(255,255,255,.2)}
+button{border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid rgba(244,154,166,.25);box-shadow:inset 0 1px 2px rgba(255,255,255,.2)}
 button:active{transform:scale(.96)}
-button.on{background:linear-gradient(145deg,var(--p1),var(--p2));border-color:#fff;box-shadow:0 0 16px rgba(244,0,9,.7)}
+button.on{background:linear-gradient(145deg,var(--p1),var(--p2));border-color:#fff;box-shadow:0 0 16px rgba(200,45,66,.7)}
 .play-btn{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;background:linear-gradient(145deg,var(--p1),var(--p2))}
-.scope-wrap{position:relative;width:100%;height:130px;border-radius:18px;background:linear-gradient(180deg,rgba(46,10,14,.75),rgba(14,4,5,.92));border:1px solid rgba(255,120,110,.22);overflow:hidden;margin-bottom:12px}
+.scope-wrap{position:relative;width:100%;height:130px;border-radius:18px;background:linear-gradient(180deg,rgba(46,10,14,.75),rgba(14,4,5,.92));border:1px solid rgba(244,154,166,.22);overflow:hidden;margin-bottom:12px}
 canvas{width:100%;height:100%;display:block}
-.nav-sel{width:100%;padding:10px 14px;border-radius:14px;background:linear-gradient(180deg,#2c131f,#1e0c15);color:#fff;border:1px solid rgba(255,120,110,.35);font-size:14px;font-weight:600;margin-bottom:12px;outline:none}
+.nav-sel{width:100%;padding:10px 14px;border-radius:14px;background:linear-gradient(180deg,#2c131f,#1e0c15);color:#fff;border:1px solid rgba(244,154,166,.35);font-size:14px;font-weight:600;margin-bottom:12px;outline:none}
 .pane{display:none;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .pane.active{display:grid}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,120,110,.14);border-radius:18px;padding:12px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(244,154,166,.14);border-radius:18px;padding:12px}
 .card h4{margin:0 0 8px;font-size:12px;color:var(--p3);text-transform:uppercase;letter-spacing:.5px}
 .sub-desc{font-size:11px;color:var(--mut);margin:-4px 0 10px}
 .row{margin-bottom:11px}
 .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:5px}
 .lbl b{color:var(--txt)}
-input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,120,110,.2);outline:none}
+input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(244,154,166,.2);outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,var(--p3) 40%,var(--p1) 80%,var(--p2) 100%);box-shadow:0 2px 6px rgba(0,0,0,.6)}
-select.sub{width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(255,120,110,.28);font-size:13px;outline:none}
+select.sub{width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(244,154,166,.28);font-size:13px;outline:none}
 .seg{display:flex;gap:6px;margin-top:6px}
 .seg button{flex:1;padding:8px 6px;font-size:11px}
 .chord-badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.badge{padding:4px 9px;border-radius:999px;font-size:11px;background:rgba(255,255,255,.06);color:var(--mut);border:1px solid rgba(255,120,110,.18)}
-.badge.cur{background:linear-gradient(145deg,var(--p1),var(--p2));color:#fff;border-color:#fff;box-shadow:0 0 10px rgba(244,0,9,.6)}
+.badge{padding:4px 9px;border-radius:999px;font-size:11px;background:rgba(255,255,255,.06);color:var(--mut);border:1px solid rgba(244,154,166,.18)}
+.badge.cur{background:linear-gradient(145deg,var(--p1),var(--p2));color:#fff;border-color:#fff;box-shadow:0 0 10px rgba(200,45,66,.6)}
 .pill-tag{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mut)}
 </style>
 </head>
@@ -317,7 +317,7 @@ document.getElementById("btnRec").onclick=e=>{
   }else{
     window._recOn=false;e.target.textContent="● Record WAV";e.target.classList.remove("on");
     const d=new Date(),ts=d.toISOString().slice(0,16).replace("T","-").replace(":","-");
-    document.getElementById("recName").value="Bubblegum_"+ts+".wav";
+    document.getElementById("recName").value="ColaY2K_"+ts+".wav";
     document.getElementById("recModal").style.display="flex";
   }
 };
@@ -379,13 +379,13 @@ document.querySelectorAll("input,select").forEach(el=>["input","change","pointer
 const cvs=document.getElementById("scope"),c2d=cvs.getContext("2d");
 function draw(){
   requestAnimationFrame(draw);bind();const w=cvs.width=cvs.offsetWidth,h=cvs.height=cvs.offsetHeight;c2d.clearRect(0,0,w,h);
-  c2d.strokeStyle="#FF1E27";c2d.lineWidth=2.2;c2d.beginPath();
+  c2d.strokeStyle="#E84A5F";c2d.lineWidth=2.2;c2d.beginPath();
   if(analyser&&playing){const buf=new Uint8Array(analyser.frequencyBinCount);analyser.getByteTimeDomainData(buf);for(let i=0;i<buf.length;i++){const x=(i/buf.length)*w,y=(buf[i]/128)*h/2;i?c2d.lineTo(x,y):c2d.moveTo(x,y);}}
   else{c2d.moveTo(0,h/2);c2d.lineTo(w,h/2);}c2d.stroke();
-  for(let i=dots.length-1;i>=0;i--){const d=dots[i];d.y-=0.004;d.a-=0.018;if(d.a<=0){dots.splice(i,1);continue;}c2d.beginPath();c2d.arc(d.x*w,d.y*h,d.r,0,Math.PI*2);c2d.strokeStyle=`rgba(255,120,110,${d.a})`;c2d.fillStyle=`rgba(244,0,9,${d.a*0.35})`;c2d.fill();c2d.stroke();}
+  for(let i=dots.length-1;i>=0;i--){const d=dots[i];d.y-=0.004;d.a-=0.018;if(d.a<=0){dots.splice(i,1);continue;}c2d.beginPath();c2d.arc(d.x*w,d.y*h,d.r,0,Math.PI*2);c2d.strokeStyle=`rgba(244,154,166,${d.a})`;c2d.fillStyle=`rgba(200,45,66,${d.a*0.35})`;c2d.fill();c2d.stroke();}
 }
 draw();
 </script>
-<div id="recModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px"><div style="background:#1c080a;border:1px solid rgba(255,120,110,.45);border-radius:20px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px #000"><h3 style="margin:0 0 12px;font-size:16px;color:#fff">Save Recording</h3><div class="row"><div class="lbl"><span>Folder Preset</span></div><select class="sub" id="recDirSel" onchange="document.getElementById('recPath').value=this.value"><option value="Download">Download (/storage/emulated/0/Download)</option><option value="Documents/ColaFizz">Documents/ColaFizz</option><option value="Music/Bubblegum">Music/Bubblegum</option><option value="Download">Download</option></select></div><div class="row"><div class="lbl"><span>Custom Folder Path</span></div><input id="recPath" value="Download" style="width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(255,120,110,.3);font-size:13px"></div><div class="row"><div class="lbl"><span>File Name</span></div><input id="recName" style="width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(255,120,110,.3);font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" onclick="document.getElementById('recModal').style.display='none'">Cancel</button><button type="button" id="recShare">System Picker</button><button type="button" id="recSave" class="on">Save</button></div></div></div>
+<div id="recModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px"><div style="background:#1c080a;border:1px solid rgba(244,154,166,.45);border-radius:20px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px #000"><h3 style="margin:0 0 12px;font-size:16px;color:#fff">Save Recording</h3><div class="row"><div class="lbl"><span>Folder Preset</span></div><select class="sub" id="recDirSel" onchange="document.getElementById('recPath').value=this.value"><option value="Download">Download (/storage/emulated/0/Download)</option><option value="Documents/ColaFizz">Documents/ColaFizz</option><option value="Music/Bubblegum">Music/Bubblegum</option><option value="Download">Download</option></select></div><div class="row"><div class="lbl"><span>Custom Folder Path</span></div><input id="recPath" value="Download" style="width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(244,154,166,.3);font-size:13px"></div><div class="row"><div class="lbl"><span>File Name</span></div><input id="recName" style="width:100%;padding:8px 10px;border-radius:12px;background:#24090c;color:#fff;border:1px solid rgba(244,154,166,.3);font-size:13px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" onclick="document.getElementById('recModal').style.display='none'">Cancel</button><button type="button" id="recShare">System Picker</button><button type="button" id="recSave" class="on">Save</button></div></div></div>
 <script src="save.js"></script></body>
 </html>
