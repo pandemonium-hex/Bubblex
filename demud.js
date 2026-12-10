@@ -26,7 +26,7 @@
       [dlyWet, shmWet, revWet].forEach(n => {
         if (n) { try { n.disconnect(comp); } catch (e) {} n.connect(preBus); }
       });
-      if (typeof tapeDly !== "undefined" && tapeDly) {
+      if (window._phsOut) { try { window._phsOut.disconnect(comp); } catch (e) {} window._phsOut.connect(preBus); } else if (typeof tapeDly !== "undefined" && tapeDly) {
         try { tapeDly.disconnect(comp); } catch (e) {}
         tapeDly.connect(preBus);
       }

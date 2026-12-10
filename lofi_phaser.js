@@ -95,7 +95,7 @@
 
       phsSum.connect(dlyL);
       phsSum.connect(revPre);
-      phsSum.connect(comp);
+      window._phsOut = phsSum; phsSum.connect(comp);
     }
 
     const lm = +(document.getElementById("lofiM")?.value || 0) / 100;
