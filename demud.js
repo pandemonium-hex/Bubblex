@@ -122,3 +122,16 @@
     pane3.insertBefore(fCard, tapeCard);
   }
 })();
+
+(() => {
+  ["lSub", "lMid", "lHi"].forEach((id, i) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.onclick = () => {
+      if (typeof layerOn !== "undefined") {
+        layerOn[i] = !layerOn[i];
+        btn.classList.toggle("on", layerOn[i]);
+      }
+    };
+  });
+})();
