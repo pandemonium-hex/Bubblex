@@ -107,3 +107,18 @@
     if (el) el.addEventListener("input", () => window.syncParams());
   });
 })();
+
+(() => {
+  const pane3 = document.getElementById("p3");
+  const hpRow = document.getElementById("hp")?.closest(".row");
+  const lpRow = document.getElementById("lp")?.closest(".row");
+  const tapeCard = document.getElementById("tapeSel")?.closest(".card");
+  if (pane3 && hpRow && lpRow && tapeCard) {
+    const fCard = document.createElement("div");
+    fCard.className = "card";
+    fCard.innerHTML = "<h4>INPUT FILTERS (PRE-FX)</h4>";
+    fCard.appendChild(hpRow);
+    fCard.appendChild(lpRow);
+    pane3.insertBefore(fCard, tapeCard);
+  }
+})();
