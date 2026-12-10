@@ -7,7 +7,7 @@
     { name: "5. Cyber Grape", bg: "#0d0614", g1: "#291042", g2: "#140721", p1: "#9333EA", p2: "#5B1899", p3: "#D8B4FE", mut: "#b196cc", rgb1: "147,51,234", rgb3: "216,180,254", w0: "#D500F9", w1: "rgba(224,64,251,0.65)", w2: "rgba(243,229,245,0.4)", glow: "#AA00FF" },
     { name: "6. Bubblegum Pink", bg: "#13080d", g1: "#2d111e", g2: "#180910", p1: "#E66386", p2: "#DB5079", p3: "#E89EB8", mut: "#b88698", rgb1: "230,99,134", rgb3: "232,158,184", w0: "#FF4081", w1: "rgba(255,128,171,0.65)", w2: "rgba(255,225,235,0.4)", glow: "#F50057" },
     { name: "7. Mint Aero", bg: "#04120e", g1: "#0b382b", g2: "#051c16", p1: "#10B981", p2: "#067550", p3: "#6EE7B7", mut: "#88c2b0", rgb1: "16,185,129", rgb3: "110,231,183", w0: "#1DE9B6", w1: "rgba(100,255,218,0.65)", w2: "rgba(224,242,241,0.4)", glow: "#00BFA5" },
-    { name: "8. Clean Water", bg: "#144966", g1: "#389bc9", g2: "#1f6d94", p1: "#00B4F0", p2: "#0082B8", p3: "#E0F7FF", mut: "#d8f3ff", rgb1: "180,235,255", rgb3: "255,255,255", w0: "#FFFFFF", w1: "rgba(224,247,255,0.85)", w2: "rgba(125,211,252,0.55)", glow: "#7DD3FC" },
+    { name: "8. Clean Water", bg: "#17678c", g1: "#45b3e0", g2: "#2487b3", p1: "#00A8E8", p2: "#007EA7", p3: "#E0F7FF", mut: "#dcf5ff", rgb1: "140,225,255", rgb3: "255,255,255", w0: "#FFFFFF", w1: "rgba(224,247,255,0.88)", w2: "rgba(165,243,252,0.58)", glow: "#38BDF8" },
     { name: "9. Obsidian Mono", bg: "#0a0b0d", g1: "#20242b", g2: "#101216", p1: "#7B8794", p2: "#4B5563", p3: "#D1D5DB", mut: "#9ca3af", rgb1: "123,135,148", rgb3: "209,213,219", w0: "#F3F4F6", w1: "rgba(209,213,219,0.6)", w2: "rgba(156,163,175,0.35)", glow: "#9CA3AF" }
   ];
 
@@ -57,7 +57,7 @@
       .card { border-color: rgba(${s.rgb3}, 0.25) !important; }
       .status-pill { background: rgba(${s.rgb1}, 0.2) !important; border-color: rgba(${s.rgb3}, 0.42) !important; }
       .nav-sel, select.sub, #recName, #recPath { background: ${s.g2} !important; border-color: rgba(${s.rgb3}, 0.35) !important; }
-      .scope-wrap { background: radial-gradient(circle at 50% 50%, ${isClean ? "rgba(255,255,255,0.22)" : s.g1}, ${isClean ? "rgba(16,74,105,0.45)" : s.bg}) !important; border-color: rgba(${s.rgb3}, 0.3) !important; }
+      .scope-wrap { background: radial-gradient(circle at 50% 50%, ${isClean ? "rgba(186,242,255,0.34)" : s.g1}, ${isClean ? "rgba(28,118,161,0.52)" : s.bg}) !important; border-color: rgba(${s.rgb3}, 0.42) !important; } .card { background: ${isClean ? "rgba(190,240,255,0.13)" : "rgba(255,255,255,0.045)"} !important; } .nav-sel, select.sub { background: ${isClean ? "linear-gradient(180deg, #278cb8, #1b6d94)" : s.g2} !important; }
       .bubbles-bg span { background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.72), rgba(${s.rgb3},.32) 60%, transparent 100%) !important; }
       button.on, .badge.cur, .play-btn { background: linear-gradient(145deg, ${s.p1}, ${s.p2}) !important; box-shadow: 0 0 15px rgba(${s.rgb1}, 0.7) !important; }
     `;

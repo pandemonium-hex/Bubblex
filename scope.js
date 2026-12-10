@@ -23,8 +23,8 @@
       const py = b.y * h + Math.sin(b.rot * 2) * 5;
       c.save(); c.translate(b.x * w, py); c.rotate(b.rot);
       const g = c.createLinearGradient(-b.sz/2, -b.sz/2, b.sz/2, b.sz/2);
-      g.addColorStop(0, "rgba(255,255,255,0.34)");
-      g.addColorStop(0.5, "rgba(244,154,166,0.10)");
+      g.addColorStop(0, "rgba(255,255,255,0.52)");
+      g.addColorStop(0.5, "rgba(255,255,255,0.18)");
       g.addColorStop(1, "rgba(255,255,255,0.24)");
       c.fillStyle = g; c.strokeStyle = "rgba(255,255,255,0.48)"; c.lineWidth = 1.1;
       c.beginPath(); c.roundRect(-b.sz/2, -b.sz/2, b.sz, b.sz, 5); c.fill(); c.stroke();
