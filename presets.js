@@ -3,28 +3,30 @@
   if (!scope) return;
 
   const bar = document.createElement("div");
-  bar.style.cssText = "display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap";
+  bar.style.cssText = "display:flex;gap:6px;margin-bottom:10px;align-items:center";
   bar.innerHTML = `
-    <button type="button" class="chip p-slot on" data-s="0">Default</button>
-    <button type="button" class="chip p-slot" data-s="1">Slot 1</button>
-    <button type="button" class="chip p-slot" data-s="2">Slot 2</button>
-    <button type="button" class="chip p-slot" data-s="3">Slot 3</button>
-    <button type="button" class="chip p-slot" data-s="4">Slot 4</button>
-    <button type="button" class="chip" id="btnSaveSlot" style="margin-left:auto;border-color:var(--p3)">💾 Save</button>
+    <select class="sub" id="userPresetSel" style="flex:1;padding:7px 10px;font-size:12px">
+      <option value="__def__">Preset: Default (Factory)</option>
+    </select>
+    <button type="button" class="chip" id="btnSavePreset" style="border-color:var(--p3);white-space:nowrap">💾 Save As</button>
+    <button type="button" class="chip" id="btnDelPreset" title="Delete Preset" style="padding:6px 10px">🗑</button>
   `;
   scope.parentNode.insertBefore(bar, scope.nextSibling);
+
+  const STORE_KEY = "cola_y2k_presets_v1";
+  const getBank = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return {}; } };
+  const setBank = (b) => localStorage.setItem(STORE_KEY, JSON.stringify(b));
 
   const DEF_SNAP = {};
   const snapControls = () => {
     const data = { a4: window._a4 || 440, oct: typeof octSpan !== "undefined" ? octSpan : 3, layers: typeof layerOn !== "undefined" ? [...layerOn] : [true,true,true], inputs: {} };
     document.querySelectorAll("input[id], select[id]").forEach(el => {
-      if (el.id !== "tabSel" && !el.id.startsWith("rec")) data.inputs[el.id] = el.value;
+      if (el.id !== "tabSel" && el.id !== "userPresetSel" && !el.id.startsWith("rec")) data.inputs[el.id] = el.value;
     });
     return data;
   };
 
-  // Запоминаем заводской дефолт при самом старте
-  setTimeout(() => Object.assign(DEF_SNAP, snapControls()), 120);
+  setTimeout(() => Object.assign(DEF_SNAP, snapControls()), 150);
 
   const applySnap = (data) => {
     if (!data || !data.inputs) return;
@@ -35,14 +37,8 @@
         if (id === "pluckSel" && typeof window.applyPluck === "function") window.applyPluck(val);
       }
     });
-    if (data.a4 && window._a4 !== data.a4) {
-      const b432 = document.getElementById("btn432");
-      if (b432) b432.click();
-    }
-    if (data.oct && typeof octSpan !== "undefined") {
-      const ob = document.querySelector(`#octSeg button[data-o="${data.oct}"]`);
-      if (ob) ob.click();
-    }
+    if (data.a4 && window._a4 !== data.a4) document.getElementById("btn432")?.click();
+    if (data.oct && typeof octSpan !== "undefined") document.querySelector(`#octSeg button[data-o="${data.oct}"]`)?.click();
     if (data.layers && typeof layerOn !== "undefined") {
       ["lSub", "lMid", "lHi"].forEach((lid, i) => {
         if (layerOn[i] !== data.layers[i]) document.getElementById(lid)?.click();
@@ -52,35 +48,50 @@
     if (typeof window.syncParams === "function") window.syncParams();
   };
 
-  let curSlot = "0";
-  const updateMarkers = () => {
-    bar.querySelectorAll(".p-slot").forEach(b => {
-      const s = b.dataset.s;
-      b.classList.toggle("on", s === curSlot);
-      if (s !== "0") b.textContent = localStorage.getItem("cola_slot_" + s) ? `Slot ${s} ●` : `Slot ${s}`;
+  const sel = document.getElementById("userPresetSel");
+  const refreshList = (activeName = "__def__") => {
+    const bank = getBank();
+    sel.innerHTML = `<option value="__def__">Preset: Default (Factory)</option>`;
+    Object.keys(bank).forEach(name => {
+      const o = document.createElement("option");
+      o.value = name;
+      o.textContent = "★ " + name;
+      sel.appendChild(o);
     });
+    sel.value = activeName;
   };
-  updateMarkers();
+  refreshList();
 
-  bar.querySelectorAll(".p-slot").forEach(b => b.onclick = () => {
-    curSlot = b.dataset.s;
-    updateMarkers();
-    if (curSlot === "0") { applySnap(DEF_SNAP); return; }
-    const raw = localStorage.getItem("cola_slot_" + curSlot);
-    if (raw) {
-      try { applySnap(JSON.parse(raw)); document.getElementById("topStatus").textContent = `Loaded Slot ${curSlot}`; } catch (e) {}
-    } else {
-      document.getElementById("topStatus").textContent = `Slot ${curSlot} is empty (press 💾 Save)`;
+  sel.onchange = () => {
+    const v = sel.value;
+    if (v === "__def__") { applySnap(DEF_SNAP); document.getElementById("topStatus").textContent = "Loaded: Default"; return; }
+    const bank = getBank();
+    if (bank[v]) {
+      applySnap(bank[v]);
+      document.getElementById("topStatus").textContent = "Loaded: " + v;
     }
-  });
+  };
 
-  document.getElementById("btnSaveSlot").onclick = () => {
-    if (curSlot === "0") {
-      curSlot = "1";
-      updateMarkers();
-    }
-    localStorage.setItem("cola_slot_" + curSlot, JSON.stringify(snapControls()));
-    updateMarkers();
-    document.getElementById("topStatus").textContent = `Saved to Slot ${curSlot} ✓`;
+  document.getElementById("btnSavePreset").onclick = () => {
+    const cur = sel.value === "__def__" ? "" : sel.value;
+    const name = prompt("Preset name:", cur || "Cola Ice " + (Object.keys(getBank()).length + 1));
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    const bank = getBank();
+    bank[clean] = snapControls();
+    setBank(bank);
+    refreshList(clean);
+    document.getElementById("topStatus").textContent = "Saved preset: " + clean + " ✓";
+  };
+
+  document.getElementById("btnDelPreset").onclick = () => {
+    const v = sel.value;
+    if (v === "__def__") return;
+    const bank = getBank();
+    delete bank[v];
+    setBank(bank);
+    refreshList("__def__");
+    applySnap(DEF_SNAP);
+    document.getElementById("topStatus").textContent = "Deleted: " + v;
   };
 })();
