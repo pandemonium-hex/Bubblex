@@ -38,7 +38,7 @@
     { rate: 1.45, base: 800, depth: 600, q: 2.5 }
   ];
 
-  let fxWired = false, lofiDry, lofiWet, lofiHpF, lofiLpF, phsDry, phsWet, phsLfo, phsLfoGain, phsFilters = [];
+  let fxWired = false, lofiDry, lofiWet, lofiHpF, lofiLpF, srOsc, srDepth, phsDry, phsWet, phsLfo, phsLfoGain, phsFilters = [];
   const origSync = window.syncParams;
 
   window.syncParams = function() {
@@ -54,16 +54,31 @@
       const lofiSum = ctx.createGain();
       const crusher = ctx.createWaveShaper();
       crusher.oversample = "none";
+      const srGate = ctx.createGain();
+      srGate.gain.value = 1;
+      srOsc = ctx.createOscillator();
+      srOsc.type = "square";
+      srOsc.frequency.value = 16000;
+      srDepth = ctx.createGain();
+      srDepth.gain.value = 0;
+      srOsc.connect(srDepth);
+      srDepth.connect(srGate.gain);
+      srOsc.start();
+
       window._updateBitCurve = (bits, red) => {
         const n = 8192, curve = new Float32Array(n);
         const levels = Math.max(2, Math.pow(2, bits - 1));
-        const grit = 1 + (red - 1) * 0.14;
         for (let i = 0; i < n; i++) {
-          let x = ((i * 2) / n - 1) * grit;
-          x = Math.max(-1, Math.min(1, x));
+          const x = (i * 2) / n - 1;
           curve[i] = Math.round(x * levels) / levels;
         }
         crusher.curve = curve;
+        if (srOsc && srDepth) {
+          const rNorm = Math.max(0, (red - 1) / 27);
+          srOsc.frequency.value = 18000 - rNorm * 16600;
+          srDepth.gain.value = rNorm * 0.48;
+          srGate.gain.value = 1 + rNorm * 0.15;
+        }
       };
       window._updateBitCurve(12, 4);
 
@@ -71,7 +86,8 @@
       lofiLpF = ctx.createBiquadFilter(); lofiLpF.type = "lowpass"; lofiLpF.Q.value = 0.7;
 
       tapeDly.connect(lofiDry);
-      tapeDly.connect(crusher);
+      tapeDly.connect(srGate);
+      srGate.connect(crusher);
       crusher.connect(lofiHpF);
       lofiHpF.connect(lofiLpF);
       lofiLpF.connect(lofiWet);
