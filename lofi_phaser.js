@@ -52,29 +52,29 @@
       lofiDry = ctx.createGain();
       lofiWet = ctx.createGain();
       const lofiSum = ctx.createGain();
-      const crusher = ctx.createScriptProcessor(2048, 2, 2);
-      let holdL = 0, holdR = 0, cnt = 0;
-      crusher.onaudioprocess = ev => {
-        const inL = ev.inputBuffer.getChannelData(0), inR = ev.inputBuffer.getChannelData(1);
-        const outL = ev.outputBuffer.getChannelData(0), outR = ev.outputBuffer.getChannelData(1);
-        const lm = +(document.getElementById("lofiM")?.value || 0);
-        if (lm === 0) { outL.set(inL); outR.set(inR); return; }
-        const bits = +(document.getElementById("lofiBits")?.value || 12);
-        const red = +(document.getElementById("lofiRed")?.value || 4);
-        const step = Math.pow(0.5, bits - 1);
-        for (let i = 0; i < inL.length; i++) {
-          if (++cnt >= red) {
-            cnt = 0;
-            holdL = step * Math.floor(inL[i] / step + 0.5);
-            holdR = step * Math.floor(inR[i] / step + 0.5);
-          }
-          outL[i] = holdL;
-          outR[i] = holdR;
+      const crusher = ctx.createWaveShaper();
+      crusher.oversample = "none";
+      window._updateBitCurve = (bits, red) => {
+        const n = 8192, curve = new Float32Array(n);
+        const levels = Math.max(2, Math.pow(2, bits - 1));
+        const grit = 1 + (red - 1) * 0.14;
+        for (let i = 0; i < n; i++) {
+          let x = ((i * 2) / n - 1) * grit;
+          x = Math.max(-1, Math.min(1, x));
+          curve[i] = Math.round(x * levels) / levels;
         }
+        crusher.curve = curve;
       };
+      window._updateBitCurve(12, 4);
+
+      lofiHpF = ctx.createBiquadFilter(); lofiHpF.type = "highpass"; lofiHpF.Q.value = 0.7;
+      lofiLpF = ctx.createBiquadFilter(); lofiLpF.type = "lowpass"; lofiLpF.Q.value = 0.7;
 
       tapeDly.connect(lofiDry);
-      window._crusher=crusher;window._crusherOn=false;
+      tapeDly.connect(crusher);
+      crusher.connect(lofiHpF);
+      lofiHpF.connect(lofiLpF);
+      lofiLpF.connect(lofiWet);
       lofiDry.connect(lofiSum);
       lofiWet.connect(lofiSum);
 
@@ -113,7 +113,7 @@
     const p = PHS_PRESETS[+(document.getElementById("phsSel")?.value || 0)] || PHS_PRESETS[0];
 
     lofiDry.gain.value = lm === 0 ? 1 : (1 - lm * 0.7);
-    lofiWet.gain.value = lm === 0 ? 0 : lm; if (lofiHpF && lofiLpF) { lofiHpF.frequency.value = +(document.getElementById("lofiHp")?.value || 60); lofiLpF.frequency.value = +(document.getElementById("lofiLp")?.value || 12000); } if(window._crusher){if(lm>0&&!window._crusherOn){tapeDly.connect(window._crusher);window._lofiHpF = ctx.createBiquadFilter(); lofiHpF.type = "highpass"; lofiHpF.Q.value = 0.7; lofiLpF = ctx.createBiquadFilter(); lofiLpF.type = "lowpass"; lofiLpF.Q.value = 0.7; crusher.connect(lofiHpF); lofiHpF.connect(lofiLpF); lofiLpF.connect(lofiWet);window._crusherOn=true;}else if(lm===0&&window._crusherOn){try{tapeDly.disconnect(window._crusher);window._crusher.disconnect();}catch(e){}window._crusherOn=false;}}
+    lofiWet.gain.value = lm === 0 ? 0 : lm; if (lofiHpF && lofiLpF) { lofiHpF.frequency.value = +(document.getElementById("lofiHp")?.value || 60); lofiLpF.frequency.value = +(document.getElementById("lofiLp")?.value || 12000); } if (window._updateBitCurve) window._updateBitCurve(+bits, +red);
 
     phsDry.gain.value = pm === 0 ? 1 : (1 - pm * 0.5);
     phsWet.gain.value = pm === 0 ? 0 : pm * 0.85;
