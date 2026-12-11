@@ -1,3 +1,4 @@
+window._extSync = () => { if (typeof window.syncParams === "function") window.syncParams(); };
 (() => {
   // 1. Безопасная ADSR-огибающая (Decay + Sustain + Release)
   const origCreateGain = AudioContext.prototype.createGain;

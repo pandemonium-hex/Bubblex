@@ -240,11 +240,11 @@ function initAudio(){
   master=ctx.createGain();master.gain.value=0.88;
   hpF.connect(lpF);lpF.connect(antiMud);antiMud.connect(tapeDly);tapeDly.connect(dlyL);tapeDly.connect(revPre);
   tapeDly.connect(comp);dlyWet.connect(comp);shmWet.connect(comp);revWet.connect(comp);
-  comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination);const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;if(window._recNode){try{master.disconnect(window._recNode);window._recNode.disconnect();}catch(e){}}window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};window._recNode=recNode;
+  comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination); Object.assign(window, {ctx, master, hpF, lpF, antiMud, tapeDly, dlyL, dlyR, dlyWet, shmWet, revPre, revNode, revWet, comp});const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;if(window._recNode){try{master.disconnect(window._recNode);window._recNode.disconnect();}catch(e){}}window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};window._recNode=recNode;
   if(ctx.createMediaStreamDestination){recDest=ctx.createMediaStreamDestination();master.connect(recDest);}
   syncParams();
 }
-function syncParams(){
+window.syncParams = window.syncParams || function(){}; function syncParams(){
   if(!ctx)return;const g=id=>+document.getElementById(id).value;
   hpF.frequency.value=g('hp');lpF.frequency.value=g('lp');
   const dm=g('dlyM')/100,sm=g('shmM')/100,rm=g('revM')/100,tm=g('tapeM')/100;
@@ -254,7 +254,7 @@ function syncParams(){
   dlyWet.gain.value=dm===0?0:dm*0.8;shmWet.gain.value=sm===0?0:Math.pow(sm,1.8)*0.65;shmHpF.frequency.value=g('shmHp');shmLpF.frequency.value=g('shmLp');if(window._shmHp2)window._shmHp2.frequency.value=g('shmHp');if(window._shmLp2)window._shmLp2.frequency.value=g('shmLp');
   revPre.delayTime.value=g('preD')/1000;revWet.gain.value=rm===0?0:rm*0.75;
   comp.threshold.value=compOn?g('cmpT'):0;comp.ratio.value=compOn?g('cmpR'):1;
-  const tp=TAPES[document.getElementById('tapeSel').value];tapeLfo.frequency.value=tp.r;tapeGain.gain.value=tm===0?0:tp.d*3.5*tm;lpF.frequency.value=tm===0?g('lp'):Math.min(g('lp'),14000-tm*8500);
+  const tp=TAPES[document.getElementById('tapeSel').value];tapeLfo.frequency.value=tp.r;tapeGain.gain.value=tm===0?0:tp.d*3.5*tm;lpF.frequency.value=tm===0?g('lp'):Math.min(g('lp'),14000-tm*8500); if(window._extSync) window._extSync();
 }
 function triggerBubble(){
   if(!ctx||!playing)return;const g=id=>+document.getElementById(id).value;
