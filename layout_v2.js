@@ -1,34 +1,6 @@
 window._extSync = () => { if (typeof window.syncParams === "function") window.syncParams(); };
 (() => {
-  // 1. Безопасная ADSR-огибающая (Decay + Sustain + Release)
-  const origCreateGain = AudioContext.prototype.createGain;
-  AudioContext.prototype.createGain = function() {
-    const g = origCreateGain.apply(this, arguments);
-    const origExp = g.gain.exponentialRampToValueAtTime.bind(g.gain);
-    g.gain.exponentialRampToValueAtTime = function(val, endTime) {
-      const decEl = document.getElementById("dec");
-      const susEl = document.getElementById("sus");
-      const relEl = document.getElementById("rel");
-      const atkEl = document.getElementById("atk");
-      if (decEl && susEl && relEl && atkEl && val <= 0.001) {
-        const now = g.context.currentTime;
-        const atk = (+atkEl.value || 1) / 1000;
-        const dec = (+decEl.value || 65) / 1000;
-        const sus = (+susEl.value || 0) / 100;
-        const rel = (+relEl.value || 72) / 1000;
-        if (sus > 0.01 && (endTime - now) < (atk + rel + 0.1)) {
-          const peak = Math.max(0.02, g.gain.value || 0.25);
-          const susLvl = Math.max(0.0002, peak * sus);
-          const hold = 0.16;
-          origExp(susLvl, now + atk + dec);
-          g.gain.setValueAtTime(susLvl, now + atk + dec + hold);
-          return origExp(0.0001, now + atk + dec + hold + rel);
-        }
-      }
-      return origExp(val, endTime);
-    };
-    return g;
-  };
+  
 
   // 2. Перестройка вкладок и карточек (Layers -> Character -> Fizz -> Waveform)
   setTimeout(() => {
