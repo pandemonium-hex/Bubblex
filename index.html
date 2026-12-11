@@ -63,7 +63,7 @@ select.sub{width:100%;padding:8px 10px;border-radius:12px;background:#24090c;col
     <div class="card">
       <h4>Pluck Character</h4>
       <div class="row"><select class="sub" id="pluckSel" onchange="applyPluck(this.value)"></select></div>
-      <div class="row"><div class="lbl"><span>Attack</span><b id="vAtk">1 ms</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="atk" min="1" max="80" value="1"></div>
+      <div class="row"><div class="lbl"><span>Attack</span><b id="vAtk">1 ms</b></div><input type="range" oninput="bind();window.syncParams()" onchange="bind();window.syncParams()" id="atk" min="1" max="80" value="1"></div>
       <div class="row"><div class="lbl"><span>Bubble Rate</span><b id="vRate">32%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="rate" min="0.1" max="100" step="0.1" value="32"></div>
       <div class="row"><div class="lbl"><span>Brightness</span><b id="vBrt">65%</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="brt" min="0" max="100" value="65"></div>
       <div class="row"><div class="lbl"><span>Release</span><b id="vRel">72 ms</b></div><input type="range" oninput="bind();syncParams()" onchange="bind();syncParams()" id="rel" min="35" max="600" value="72"></div>
@@ -240,11 +240,11 @@ function initAudio(){
   master=ctx.createGain();master.gain.value=0.88;
   hpF.connect(lpF);lpF.connect(antiMud);antiMud.connect(tapeDly);tapeDly.connect(dlyL);tapeDly.connect(revPre);
   tapeDly.connect(comp);dlyWet.connect(comp);shmWet.connect(comp);revWet.connect(comp);
-  comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination); Object.assign(window, {ctx, master, hpF, lpF, antiMud, tapeDly, dlyL, dlyR, dlyWet, shmWet, revPre, revNode, revWet, comp});const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;if(window._recNode){try{master.disconnect(window._recNode);window._recNode.disconnect();}catch(e){}}window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};window._recNode=recNode;
+  comp.connect(analyser);analyser.connect(master);master.connect(ctx.destination); Object.assign(window, {ctx, master, hpF, lpF, antiMud, tapeDly, dlyL, dlyR, dlyFbL, dlyFbR, dlyWet, shmWet, revPre, revNode, revWet, comp});const recNode=ctx.createScriptProcessor(4096,2,2);window._recOn=false;if(window._recNode){try{master.disconnect(window._recNode);window._recNode.disconnect();}catch(e){}}window._recL=[];window._recR=[];recNode.onaudioprocess=ev=>{if(!window._recOn)return;window._recL.push(new Float32Array(ev.inputBuffer.getChannelData(0)));window._recR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));};window._recNode=recNode;
   if(ctx.createMediaStreamDestination){recDest=ctx.createMediaStreamDestination();master.connect(recDest);}
   syncParams();
 }
-window.syncParams = window.syncParams || function(){}; function syncParams(){
+function syncParams(){
   if(!ctx)return;const g=id=>+document.getElementById(id).value;
   hpF.frequency.value=g('hp');lpF.frequency.value=g('lp');
   const dm=g('dlyM')/100,sm=g('shmM')/100,rm=g('revM')/100,tm=g('tapeM')/100;
@@ -254,7 +254,7 @@ window.syncParams = window.syncParams || function(){}; function syncParams(){
   dlyWet.gain.value=dm===0?0:dm*0.8;shmWet.gain.value=sm===0?0:Math.pow(sm,1.8)*0.65;shmHpF.frequency.value=g('shmHp');shmLpF.frequency.value=g('shmLp');if(window._shmHp2)window._shmHp2.frequency.value=g('shmHp');if(window._shmLp2)window._shmLp2.frequency.value=g('shmLp');
   revPre.delayTime.value=g('preD')/1000;revWet.gain.value=rm===0?0:rm*0.75;
   comp.threshold.value=compOn?g('cmpT'):0;comp.ratio.value=compOn?g('cmpR'):1;
-  const tp=TAPES[document.getElementById('tapeSel').value];tapeLfo.frequency.value=tp.r;tapeGain.gain.value=tm===0?0:tp.d*3.5*tm;lpF.frequency.value=tm===0?g('lp'):Math.min(g('lp'),14000-tm*8500); if(window._extSync) window._extSync();
+  const tp=TAPES[document.getElementById('tapeSel').value];tapeLfo.frequency.value=tp.r;tapeGain.gain.value=tm===0?0:tp.d*3.5*tm;lpF.frequency.value=tm===0?g('lp'):Math.min(g('lp'),14000-tm*8500); 
 }
 function triggerBubble(){
   if(!ctx||!playing)return;const g=id=>+document.getElementById(id).value;
@@ -292,7 +292,7 @@ function refreshHarmony(){
   prg.c.forEach((st,i)=>{const b=document.createElement('span');b.className='badge'+(i===(progIdx%prg.c.length)?' cur':'');b.textContent=`${NOTES[(+document.getElementById('rootSel').value+st[0])%12]} · ${prg.l[i]}`;box.appendChild(b);});
 }
 function restartProgTimer(){clearInterval(progTimer);progTimer=setInterval(()=>{if(playing&&PROGS[document.getElementById('progSel').value].c){progIdx++;refreshHarmony();}},+document.getElementById('pace').value*1000);}
-document.getElementById('btnPlay').onclick=async e=>{initAudio();if(ctx.state!=='running')await ctx.resume();playing=window.playing=!playing;e.target.textContent=playing?'⏸':'▶';e.target.classList.toggle('on',playing);clearTimeout(timer);if(playing){triggerBubble();scheduleNext();restartProgTimer();}};
+document.getElementById('btnPlay').onclick=async e=>{initAudio();window.syncParams();if(ctx.state!=='running')await ctx.resume();playing=window.playing=!playing;e.target.textContent=playing?'⏸':'▶';e.target.classList.toggle('on',playing);clearTimeout(timer);if(playing){triggerBubble();scheduleNext();restartProgTimer();}};
 document.getElementById('btnFreeze').onclick=e=>{frozen=!frozen;e.target.classList.toggle('on',frozen);syncParams();};
 document.getElementById('btnComp').onclick=e=>{compOn=!compOn;e.target.textContent=compOn?'ON':'OFF';e.target.classList.toggle('on',compOn);syncParams();};
 function encodeWav(L,R,sr){
