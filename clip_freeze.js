@@ -29,7 +29,7 @@
       master.connect(shaper);
       shaper.connect(ctx.destination);
       if (typeof recDest !== "undefined" && recDest) shaper.connect(recDest);
-      if (typeof recNode !== "undefined" && recNode) shaper.connect(recNode);
+      if (window._recNode) shaper.connect(window._recNode);
     }
     if (typeof frozen !== "undefined" && frozen && typeof dlyFbL !== "undefined" && dlyFbL) {
       const fEl = document.getElementById("frzFb");

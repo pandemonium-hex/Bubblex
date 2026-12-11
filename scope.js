@@ -14,6 +14,7 @@
 
   const cvs = document.getElementById("scope"), c = cvs.getContext("2d");
   window.draw = function() {
+    if (window._ecoMode) return;
     requestAnimationFrame(window.draw);
     const w = cvs.width = cvs.offsetWidth, h = cvs.height = cvs.offsetHeight;
     c.clearRect(0, 0, w, h);

@@ -50,18 +50,24 @@
       lofiDry = ctx.createGain();
       lofiWet = ctx.createGain();
       const lofiSum = ctx.createGain();
-      const crusher = ctx.createScriptProcessor(2048, 1, 1);
-      let hold = 0, cnt = 0;
+      const crusher = ctx.createScriptProcessor(2048, 2, 2);
+      let holdL = 0, holdR = 0, cnt = 0;
       crusher.onaudioprocess = ev => {
-        const inp = ev.inputBuffer.getChannelData(0), out = ev.outputBuffer.getChannelData(0);
+        const inL = ev.inputBuffer.getChannelData(0), inR = ev.inputBuffer.getChannelData(1);
+        const outL = ev.outputBuffer.getChannelData(0), outR = ev.outputBuffer.getChannelData(1);
         const lm = +(document.getElementById("lofiM")?.value || 0);
-        if (lm === 0) { out.set(inp); return; }
+        if (lm === 0) { outL.set(inL); outR.set(inR); return; }
         const bits = +(document.getElementById("lofiBits")?.value || 12);
         const red = +(document.getElementById("lofiRed")?.value || 4);
         const step = Math.pow(0.5, bits - 1);
-        for (let i = 0; i < inp.length; i++) {
-          if (++cnt >= red) { cnt = 0; hold = step * Math.floor(inp[i] / step + 0.5); }
-          out[i] = hold;
+        for (let i = 0; i < inL.length; i++) {
+          if (++cnt >= red) {
+            cnt = 0;
+            holdL = step * Math.floor(inL[i] / step + 0.5);
+            holdR = step * Math.floor(inR[i] / step + 0.5);
+          }
+          outL[i] = holdL;
+          outR[i] = holdR;
         }
       };
 

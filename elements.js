@@ -130,6 +130,7 @@
           modG.connect(osc.frequency);
           mod.start(when);
           mod.stop((when || 0) + 0.65);
+          mod.onended = () => { try { mod.disconnect(); modG.disconnect(); } catch (e) {} };
         }
       }
       return origStart(when);

@@ -60,6 +60,13 @@
       .scope-wrap { background: radial-gradient(circle at 50% 50%, ${isClean ? "rgba(186,242,255,0.34)" : s.g1}, ${isClean ? "rgba(28,118,161,0.52)" : s.bg}) !important; border-color: rgba(${s.rgb3}, 0.42) !important; } .card { background: ${isClean ? "rgba(190,240,255,0.13)" : "rgba(255,255,255,0.045)"} !important; } .nav-sel, select.sub { background: ${isClean ? "linear-gradient(180deg, #278cb8, #1b6d94)" : s.g2} !important; }
       .bubbles-bg span { background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.72), rgba(${s.rgb3},.32) 60%, transparent 100%) !important; }
       button.on, .badge.cur, .play-btn { background: linear-gradient(145deg, ${s.p1}, ${s.p2}) !important; box-shadow: 0 0 15px rgba(${s.rgb1}, 0.7) !important; }
+      #recModal > div { background: linear-gradient(180deg, undefined, undefined) !important; border: 1px solid rgba(undefined, 0.5) !important; box-shadow: 0 24px 60px rgba(0,0,0,0.88) !important; }
+      #recModal h3, #recModal .lbl span, .pill-tag { color: undefined !important; }
+      .pill-tag { background: rgba(undefined, 0.22) !important; border-color: rgba(undefined, 0.35) !important; }
+      .chip, #tabBar button, #recModal button { background: rgba(undefined, 0.18) !important; border: 1px solid rgba(undefined, 0.35) !important; color: #fff !important; }
+      #tabBar button.on, .chip.on, #recSave { background: linear-gradient(145deg, undefined, undefined) !important; border-color: #fff !important; box-shadow: 0 0 14px rgba(undefined, 0.65) !important; }
+      #userPresetSel { background: undefined !important; border-color: rgba(undefined, 0.35) !important; color: #fff !important; }
+
     `;
   };
 
