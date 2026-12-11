@@ -19,7 +19,7 @@
 
   const DEF_SNAP = {};
   const snapControls = () => {
-    const data = { a4: window._a4 || 440, oct: typeof octSpan !== "undefined" ? octSpan : 3, layers: typeof layerOn !== "undefined" ? [...layerOn] : [true,true,true], dmOn: document.getElementById("btnDeMud")?.textContent === "ON", dhOn: document.getElementById("btnDeHarsh")?.textContent === "ON", inputs: {} };
+    const data = { a4: window._a4 || 440, oct: typeof octSpan !== "undefined" ? octSpan : 3, layers: typeof layerOn !== "undefined" ? [...layerOn] : [true,true,true], dmOn: document.getElementById("btnDeMud")?.textContent === "ON", dhOn: document.getElementById("btnDeHarsh")?.textContent === "ON", msOn: document.getElementById("btnMsOnly")?.textContent === "ON", inputs: {} };
     document.querySelectorAll("input[id], select[id]").forEach(el => {
       if (el.id !== "tabSel" && el.id !== "userPresetSel" && !el.id.startsWith("rec")) data.inputs[el.id] = el.value;
     });
@@ -44,7 +44,7 @@
         if (layerOn[i] !== data.layers[i]) document.getElementById(lid)?.click();
       });
     }
-    if (typeof data.dmOn === "boolean" && (document.getElementById("btnDeMud")?.textContent === "ON") !== data.dmOn) document.getElementById("btnDeMud")?.click(); if (typeof data.dhOn === "boolean" && (document.getElementById("btnDeHarsh")?.textContent === "ON") !== data.dhOn) document.getElementById("btnDeHarsh")?.click(); if (typeof bind === "function") bind();
+    if (typeof data.dmOn === "boolean" && (document.getElementById("btnDeMud")?.textContent === "ON") !== data.dmOn) document.getElementById("btnDeMud")?.click(); if (typeof data.dhOn === "boolean" && (document.getElementById("btnDeHarsh")?.textContent === "ON") !== data.dhOn) document.getElementById("btnDeHarsh")?.click(); if (typeof data.msOn === "boolean" && (document.getElementById("btnMsOnly")?.textContent === "ON") !== data.msOn) document.getElementById("btnMsOnly")?.click(); if (typeof bind === "function") bind();
     if (typeof window.syncParams === "function") window.syncParams();
   };
 

@@ -55,7 +55,7 @@
     const norm = deHarshOn ? (depth / 24) : 0;
     hfNodes.forEach(n => {
       n.dyn.threshold.value = -14 - norm * 24;
-      n.cancelGain.gain.value = -0.85 * norm;
+      n.cancelGain.gain.setTargetAtTime(-0.85 * norm, ctx.currentTime, 0.015);
     });
   };
 

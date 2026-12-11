@@ -82,14 +82,14 @@
     setT("vMsCut", msFreq + " Hz");
 
     if (sideHp1 && sideHp2) {
-      const f = deMudOn ? msFreq : 10;
+      const msActive = document.getElementById("btnMsOnly") ? (document.getElementById("btnMsOnly").textContent === "ON") : deMudOn; const f = msActive ? msFreq : 10;
       sideHp1.frequency.value = f;
       sideHp2.frequency.value = f;
     }
     const norm = deMudOn ? (depth / 24) : 0;
     subNodes.forEach(n => {
       n.dyn.threshold.value = -12 - norm * 26;
-      n.cancelGain.gain.value = -0.85 * norm;
+      n.cancelGain.gain.setTargetAtTime(-0.85 * norm, ctx.currentTime, 0.015);
     });
   };
 
