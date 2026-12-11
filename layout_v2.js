@@ -126,3 +126,39 @@
     }
   }, true);
 })();
+
+(() => {
+  const prevBind = window.bind;
+  window.bind = function() {
+    if (typeof prevBind === "function") prevBind();
+    const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    const val = (id) => document.getElementById(id)?.value;
+
+    if (val("lofiBits") != null) setT("vBits", val("lofiBits") + " bit");
+    if (val("lofiRed") != null) setT("vRed", val("lofiRed") + "x");
+    if (val("lofiHp") != null) setT("vLofiHp", val("lofiHp") + " Hz");
+    if (val("lofiLp") != null) setT("vLofiLp", val("lofiLp") + " Hz");
+    if (val("lofiM") != null) {
+      const lm = +val("lofiM");
+      setT("vLofiM", lm === 0 ? "Off (0%)" : lm + "%");
+      setT("lofiSt", lm === 0 ? "Bypassed (Off)" : "Active");
+    }
+    if (val("phsM") != null) {
+      const pm = +val("phsM");
+      setT("vPhsM", pm === 0 ? "Off (0%)" : pm + "%");
+      setT("phsSt", pm === 0 ? "Bypassed (Off)" : "Active");
+    }
+    if (val("mudDepth") != null) setT("vMudD", "-" + (+val("mudDepth")).toFixed(1) + " dB");
+    if (val("msCut") != null) setT("vMsCut", val("msCut") + " Hz");
+    if (val("harshDepth") != null) setT("vHarshD", "-" + (+val("harshDepth")).toFixed(1) + " dB");
+    if (val("frzFb") != null) setT("vFrzFb", (+val("frzFb")).toFixed(1) + "%");
+    if (val("spkHp") != null) setT("vSpkHp", val("spkHp") + " Hz");
+    if (val("spkLp") != null) setT("vSpkLp", val("spkLp") + " Hz");
+    if (val("spkM") != null) {
+      const sm = +val("spkM");
+      setT("vSpkM", sm === 0 ? "Off (0%)" : sm + "%");
+      setT("spkSt", sm === 0 ? "Bypassed (Off)" : "Active");
+    }
+  };
+  window.bind();
+})();
