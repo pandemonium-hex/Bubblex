@@ -133,3 +133,103 @@ window._extSync = () => { if (typeof window.syncParams === "function") window.sy
     updateAllModules();
   }, 260);
 })();
+
+(() => {
+  setTimeout(() => {
+    const pane3 = document.getElementById("p3");
+    const mudCard = document.getElementById("cardDeMud");
+    const harshCard = document.getElementById("cardDeHarsh");
+    const compCard = document.getElementById("btnComp")?.closest(".card");
+    if (!pane3 || !mudCard || !harshCard) return;
+
+    const btnMud = document.getElementById("btnDeMud");
+    const btnHarsh = document.getElementById("btnDeHarsh");
+    const mudDepthRow = document.getElementById("mudDepth")?.closest(".row");
+    const msCutRow = document.getElementById("msCut")?.closest(".row");
+    const harshDepthRow = document.getElementById("harshDepth")?.closest(".row");
+
+    // 1. Объединённая карточка DE-HARSH (сначала High, затем Low)
+    const unifiedCard = document.createElement("div");
+    unifiedCard.className = "card";
+    unifiedCard.id = "cardUnifiedDeHarsh";
+    unifiedCard.innerHTML = `<h4>DE-HARSH</h4>`;
+
+    if (btnHarsh && harshDepthRow) {
+      const hSub = document.createElement("div");
+      hSub.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px";
+      hSub.innerHTML = `<span style="font-size:11px;font-weight:700;color:var(--p3)">High (3.2 / 4.2 / 6.8 kHz)</span>`;
+      hSub.appendChild(btnHarsh);
+      unifiedCard.appendChild(hSub);
+      unifiedCard.appendChild(harshDepthRow);
+    }
+
+    if (btnMud && mudDepthRow) {
+      const lSub = document.createElement("div");
+      lSub.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin:10px 0 2px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)";
+      lSub.innerHTML = `<span style="font-size:11px;font-weight:700;color:var(--p3)">Low (130 / 240 / 380 Hz)</span>`;
+      lSub.appendChild(btnMud);
+      unifiedCard.appendChild(lSub);
+      unifiedCard.appendChild(mudDepthRow);
+    }
+
+    // 2. Отдельная карточка SIDE LOW-CUT (M/S) со своей кнопкой ON/OFF
+    const msCard = document.createElement("div");
+    msCard.className = "card";
+    msCard.id = "cardSideLowCut";
+    msCard.innerHTML = `
+      <div class="lbl"><h4>SIDE LOW-CUT (M/S)</h4><button type="button" id="btnMsOnly" style="padding:4px 10px;font-size:11px">OFF</button></div>
+      <div class="sub-desc">Cleans stereo Side mud below cutoff frequency while keeping bass centered</div>
+    `;
+    if (msCutRow) msCard.appendChild(msCutRow);
+
+    // Вставляем обе карточки перед Master Glue Compressor и убираем старые рамки
+    if (compCard) {
+      pane3.insertBefore(unifiedCard, compCard);
+      pane3.insertBefore(msCard, compCard);
+    } else {
+      pane3.appendChild(unifiedCard);
+      pane3.appendChild(msCard);
+    }
+    mudCard.remove();
+    harshCard.remove();
+
+    // Независимое управление кнопкой Side Low-Cut (M/S)
+    let msOn = false;
+    const btnMs = document.getElementById("btnMsOnly");
+    const msInp = document.getElementById("msCut");
+    let savedMsVal = msInp ? msInp.value : "330";
+
+    const applyMsState = () => {
+      if (!msInp) return;
+      if (!msOn) {
+        if (+msInp.value > 60) savedMsVal = msInp.value;
+        msInp.value = "60";
+      } else {
+        if (+msInp.value <= 60) msInp.value = savedMsVal || "330";
+      }
+      if (typeof window.syncParams === "function") window.syncParams();
+      const lbl = document.getElementById("vMsCut");
+      if (lbl) lbl.textContent = msOn ? (msInp.value + " Hz") : "Off (60 Hz)";
+    };
+
+    if (btnMs) {
+      btnMs.onclick = () => {
+        msOn = !msOn;
+        btnMs.textContent = msOn ? "ON" : "OFF";
+        btnMs.classList.toggle("on", msOn);
+        applyMsState();
+      };
+    }
+    if (msInp) {
+      msInp.addEventListener("input", () => {
+        if (+msInp.value > 60 && !msOn && btnMs) {
+          msOn = true;
+          btnMs.textContent = "ON";
+          btnMs.classList.add("on");
+        }
+        savedMsVal = msInp.value;
+      });
+    }
+    applyMsState();
+  }, 320);
+})();
