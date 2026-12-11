@@ -7,6 +7,8 @@
       <div class="lbl"><h4>LO-FI CRUSHER (PRE-DELAY)</h4><span class="pill-tag" id="lofiSt">Bypassed (Off)</span></div>
       <div class="row"><div class="lbl"><span>Bit Depth</span><b id="vBits">12 bit</b></div><input type="range" id="lofiBits" min="3" max="16" step="1" value="12"></div>
       <div class="row"><div class="lbl"><span>Sample Reduction</span><b id="vRed">4x</b></div><input type="range" id="lofiRed" min="1" max="28" step="1" value="4"></div>
+   <div class="row"><div class="lbl"><span>Lo-Fi High-Pass</span><b id="vLofiHp">60 Hz</b></div><input type="range" id="lofiHp" min="20" max="1500" step="10" value="60"></div>
+   <div class="row"><div class="lbl"><span>Lo-Fi Low-Pass</span><b id="vLofiLp">12000 Hz</b></div><input type="range" id="lofiLp" min="600" max="16000" step="100" value="12000"></div>
       <div class="row"><div class="lbl"><span>Lo-Fi Mix (0% = Off)</span><b id="vLofiM">Off (0%)</b></div><input type="range" id="lofiM" min="0" max="100" value="0"></div>
     `;
     const phaserCard = document.createElement("div");
@@ -36,7 +38,7 @@
     { rate: 1.45, base: 800, depth: 600, q: 2.5 }
   ];
 
-  let fxWired = false, lofiDry, lofiWet, phsDry, phsWet, phsLfo, phsLfoGain, phsFilters = [];
+  let fxWired = false, lofiDry, lofiWet, lofiHpF, lofiLpF, phsDry, phsWet, phsLfo, phsLfoGain, phsFilters = [];
   const origSync = window.syncParams;
 
   window.syncParams = function() {
@@ -111,7 +113,7 @@
     const p = PHS_PRESETS[+(document.getElementById("phsSel")?.value || 0)] || PHS_PRESETS[0];
 
     lofiDry.gain.value = lm === 0 ? 1 : (1 - lm * 0.7);
-    lofiWet.gain.value = lm === 0 ? 0 : lm; if(window._crusher){if(lm>0&&!window._crusherOn){tapeDly.connect(window._crusher);window._crusher.connect(lofiWet);window._crusherOn=true;}else if(lm===0&&window._crusherOn){try{tapeDly.disconnect(window._crusher);window._crusher.disconnect();}catch(e){}window._crusherOn=false;}}
+    lofiWet.gain.value = lm === 0 ? 0 : lm; if (lofiHpF && lofiLpF) { lofiHpF.frequency.value = +(document.getElementById("lofiHp")?.value || 60); lofiLpF.frequency.value = +(document.getElementById("lofiLp")?.value || 12000); } if(window._crusher){if(lm>0&&!window._crusherOn){tapeDly.connect(window._crusher);window._lofiHpF = ctx.createBiquadFilter(); lofiHpF.type = "highpass"; lofiHpF.Q.value = 0.7; lofiLpF = ctx.createBiquadFilter(); lofiLpF.type = "lowpass"; lofiLpF.Q.value = 0.7; crusher.connect(lofiHpF); lofiHpF.connect(lofiLpF); lofiLpF.connect(lofiWet);window._crusherOn=true;}else if(lm===0&&window._crusherOn){try{tapeDly.disconnect(window._crusher);window._crusher.disconnect();}catch(e){}window._crusherOn=false;}}
 
     phsDry.gain.value = pm === 0 ? 1 : (1 - pm * 0.5);
     phsWet.gain.value = pm === 0 ? 0 : pm * 0.85;
@@ -121,14 +123,14 @@
 
     const setT = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
     setT("vBits", bits + " bit");
-    setT("vRed", red + "x");
+    setT("vRed", red + "x"); setT("vLofiHp", (document.getElementById("lofiHp")?.value || 60) + " Hz"); setT("vLofiLp", (document.getElementById("lofiLp")?.value || 12000) + " Hz");
     setT("vLofiM", lm === 0 ? "Off (0%)" : Math.round(lm * 100) + "%");
     setT("lofiSt", lm === 0 ? "Bypassed (Off)" : "Active");
     setT("vPhsM", pm === 0 ? "Off (0%)" : Math.round(pm * 100) + "%");
     setT("phsSt", pm === 0 ? "Bypassed (Off)" : "Active");
   };
 
-  ["lofiBits", "lofiRed", "lofiM", "phsSel", "phsM"].forEach(id => {
+  ["lofiBits", "lofiRed", "lofiHp", "lofiLp", "lofiM", "phsSel", "phsM"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("input", () => window.syncParams());
   });

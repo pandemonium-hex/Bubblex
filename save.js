@@ -1,10 +1,46 @@
 (() => {
+  const PATH_KEY = "cola_y2k_save_path";
   const dirSel = document.getElementById("recDirSel");
-  const pathInp = document.getElementById("recPath");
-  if (dirSel && pathInp) {
-    dirSel.onchange = () => { pathInp.value = dirSel.value; };
-  }
+  if (dirSel) dirSel.closest(".row")?.remove();
 
+  const pathInp = document.getElementById("recPath");
+  if (pathInp) {
+    const lbl = pathInp.closest(".row")?.querySelector(".lbl span");
+    if (lbl) lbl.textContent = "Save Path";
+
+    const saved = localStorage.getItem(PATH_KEY);
+    pathInp.value = saved || "Download";
+    pathInp.oninput = () => localStorage.setItem(PATH_KEY, pathInp.value.trim());
+
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;gap:6px;align-items:center";
+    pathInp.parentNode.insertBefore(wrap, pathInp);
+    wrap.appendChild(pathInp);
+
+    const pickDirBtn = document.createElement("button");
+    pickDirBtn.type = "button";
+    pickDirBtn.textContent = "📁";
+    pickDirBtn.style.cssText = "padding:8px 11px;border-radius:12px;font-size:13px;flex-shrink:0";
+    wrap.appendChild(pickDirBtn);
+
+    pickDirBtn.onclick = async () => {
+      if (window.showDirectoryPicker) {
+        try {
+          const dirHandle = await window.showDirectoryPicker();
+          if (dirHandle && dirHandle.name) {
+            pathInp.value = dirHandle.name;
+            localStorage.setItem(PATH_KEY, pathInp.value);
+            return;
+          }
+        } catch (e) {}
+      }
+      const choices = ["Download", "Documents/ColaY2K", "Music/ColaY2K"];
+      const cur = choices.indexOf(pathInp.value);
+      const next = choices[(cur + 1) % choices.length];
+      pathInp.value = next;
+      localStorage.setItem(PATH_KEY, next);
+    };
+  }
   const getWavData = () => {
     if (!window._recL || !window._recL.length) return null;
     const blob = encodeWav(window._recL, window._recR, ctx.sampleRate);
@@ -21,7 +57,8 @@
       const rec = getWavData();
       if (!rec) { st.textContent = "Error: Empty buffer"; return; }
 
-      let rawFolder = (pathInp?.value || dirSel?.value || "Documents/ColaY2K").trim();
+      let rawFolder = (pathInp?.value || "Download").trim();
+      localStorage.setItem(PATH_KEY, rawFolder);
       rawFolder = rawFolder.replace(/^\/?storage\/emulated\/0\/?/i, "").replace(/^\/+|\/+$/g, "");
       const isDl = /^Download/i.test(rawFolder);
       const subFolder = rawFolder.replace(/^Documents\/?/i, "").replace(/^Download\/?/i, "");
@@ -55,7 +92,6 @@
       reader.readAsDataURL(rec.blob);
     };
   }
-
   const shareBtn = document.getElementById("recShare");
   if (shareBtn) {
     shareBtn.onclick = async () => {

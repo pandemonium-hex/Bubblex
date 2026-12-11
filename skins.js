@@ -92,3 +92,33 @@
     sel.onchange = () => applySkin(sel.value);
   }, 150);
 })();
+
+(() => {
+  const modalStyle = document.createElement("style");
+  document.head.appendChild(modalStyle);
+  const origSetItem = Storage.prototype.setItem;
+  const syncModalColors = () => {
+    const idx = +(localStorage.getItem("cola_y2k_skin") || 0);
+    const map = [
+      ["#361016","#170609","#C82D42","#8F1829","#F49AA6","200,45,66","244,154,166"],
+      ["#0a2a42","#061624","#0096D6","#005F8A","#80D8FF","0,150,214","128,216,255"],
+      ["#113618","#081c0c","#44C72C","#268016","#9EF58C","68,199,44","158,245,140"],
+      ["#3d1a07","#1f0c03","#F06418","#A83B05","#FFB685","240,100,24","255,182,133"],
+      ["#291042","#140721","#9333EA","#5B1899","#D8B4FE","147,51,234","216,180,254"],
+      ["#2d111e","#180910","#E66386","#DB5079","#E89EB8","230,99,134","232,158,184"],
+      ["#0b382b","#051c16","#10B981","#067550","#6EE7B7","16,185,129","110,231,183"],
+      ["#45b3e0","#2487b3","#00A8E8","#007EA7","#E0F7FF","140,225,255","255,255,255"],
+      ["#20242b","#101216","#7B8794","#4B5563","#D1D5DB","123,135,148","209,213,219"]
+    ];
+    const [g1,g2,p1,p2,p3,rgb1,rgb3] = map[idx] || map[0];
+    modalStyle.textContent = `
+      #recModal > div { background: linear-gradient(180deg, ${g1}, ${g2}) !important; border: 1px solid rgba(${rgb3}, 0.5) !important; box-shadow: 0 24px 60px rgba(0,0,0,0.88) !important; }
+      #recModal h3, #recModal .lbl span { color: ${p3} !important; }
+      #recModal input { background: ${g2} !important; border-color: rgba(${rgb3}, 0.38) !important; color: #fff !important; }
+      #recModal button { background: rgba(${rgb1}, 0.22) !important; border: 1px solid rgba(${rgb3}, 0.38) !important; color: #fff !important; }
+      #recModal #recSave { background: linear-gradient(145deg, ${p1}, ${p2}) !important; border-color: #fff !important; box-shadow: 0 0 14px rgba(${rgb1}, 0.7) !important; }
+    `;
+  };
+  syncModalColors();
+  setInterval(syncModalColors, 500);
+})();
